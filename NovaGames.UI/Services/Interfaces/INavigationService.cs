@@ -1,6 +1,9 @@
-﻿using System.Windows;
+using System.Windows;
 
-public interface INavigationService
+namespace NovaGames.UI.Services
 {
-    void NavigateTo<TDestination>(Window currentWindow) where TDestination : Window;
+    public interface INavigationService
+    {
+        void NavigateTo<TDestination>(Window currentWindow) where TDestination : Window;
+    }
 }

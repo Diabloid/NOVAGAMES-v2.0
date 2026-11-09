@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Services;
@@ -23,21 +23,62 @@ namespace NovaGames.UI
             AppHost = Host.CreateDefaultBuilder()
                 .ConfigureServices((hostContext, services) =>
                 {
-                    // 1. РЕЄСТРУЄМО СЕРВІСИ
+                    // 1. РЕЄСТРУЄМО БАЗОВІ СЕРВІСИ
                     services.AddSingleton<ILogger, JsonLogger>();
                     services.AddSingleton<UserSession>();
-                    services.AddSingleton<AuthApiService>();
-                    services.AddSingleton<GameApiService>();
                     services.AddSingleton<TokenStorageService>();
                     services.AddSingleton<INavigationService, WindowNavigationService>();
-                    services.AddSingleton<UserApiService>();
-                    services.AddSingleton<CartApiService>();
                     services.AddSingleton<GameInstallerService>();
 
-                    // 2. РЕЄСТРУЄМО ВІКНА
+                    // 2. МЕРЕЖЕВИЙ ШАР (IHttpClientFactory + AuthHeaderHandler)
+                    services.AddTransient<AuthHeaderHandler>();
+
+                    string GetApiBase(IServiceProvider sp)
+                    {
+                        var config = sp.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+                        var baseUrl = config["ApiSettings:BaseUrl"] ?? "https://localhost:7232";
+                        return baseUrl.TrimEnd('/') + "/api/v1/";
+                    }
+
+                    services.AddHttpClient<AuthApiService>((sp, client) =>
+                    {
+                        client.BaseAddress = new Uri(GetApiBase(sp));
+                    });
+
+                    services.AddHttpClient<GameApiService>((sp, client) =>
+                    {
+                        client.BaseAddress = new Uri(GetApiBase(sp));
+                    }).AddHttpMessageHandler<AuthHeaderHandler>();
+
+                    services.AddHttpClient<UserApiService>((sp, client) =>
+                    {
+                        client.BaseAddress = new Uri(GetApiBase(sp));
+                    }).AddHttpMessageHandler<AuthHeaderHandler>();
+
+                    services.AddHttpClient<CartApiService>((sp, client) =>
+                    {
+                        client.BaseAddress = new Uri(GetApiBase(sp));
+                    }).AddHttpMessageHandler<AuthHeaderHandler>();
+
+                    // 3. РЕЄСТРУЄМО VIEWMODELS (MVVM)
+                    services.AddTransient<NovaGames.UI.ViewModels.MainWindowViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.StoreViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.CartViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.LibraryViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.AdminViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.ProfileViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.GameDetailsViewModel>();
+
+                    // 4. РЕЄСТРУЄМО ВІКНА ТА ПРЕДСТАВЛЕННЯ
                     services.AddTransient<LoginWindow>();
                     services.AddTransient<RegisterWindow>();
                     services.AddTransient<MainWindow>();
+                    services.AddTransient<StoreView>();
+                    services.AddTransient<LibraryView>();
+                    services.AddTransient<AdminView>();
+                    services.AddTransient<CartView>();
+                    services.AddTransient<ProfileView>();
+                    services.AddTransient<GameDetailsView>();
                 })
                 .Build();
         }

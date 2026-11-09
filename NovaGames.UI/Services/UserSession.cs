@@ -1,6 +1,7 @@
-﻿using NovaGames.Core.Entities;
+using NovaGames.Core.Entities;
+using System;
 
-namespace NovaGames.Core.Services
+namespace NovaGames.UI.Services
 {
     // Цей клас живе в пам'яті WPF-клієнта і тримає дані про поточну сесію
     public class UserSession
@@ -9,11 +10,14 @@ namespace NovaGames.Core.Services
         public string? Token { get; set; }
         public string? RefreshToken { get; set; }
         public event Action? CurrentUserUpdated;
+
         public void NotifyUserUpdated()
         {
             CurrentUserUpdated?.Invoke();
         }
+
         public bool IsLoggedIn => CurrentUser != null && !string.IsNullOrEmpty(Token);
+
         public void Clear()
         {
             CurrentUser = null;

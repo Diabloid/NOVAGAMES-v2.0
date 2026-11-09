@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaGames.API.Data;
@@ -44,8 +44,8 @@ namespace NovaGames.API.Controllers
                 .Where(g => gameIds.Contains(g.Id))
                 .ToListAsync();
 
-            // Базова URL сервера для WPF (щоб завантажити картинки з відносних шляхів)
-            string baseUrl = "https://localhost:7232";
+            // Базова URL сервера для WPF (динамічно визначається з поточного запиту)
+            string baseUrl = $"{Request.Scheme}://{Request.Host}";
 
             // 3. Компонуємо результат
             var result = new List<LibraryGameDto>();

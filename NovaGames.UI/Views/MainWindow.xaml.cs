@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using NovaGames.Core.Entities;
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
@@ -39,14 +39,13 @@ namespace NovaGames.UI
 
         private decimal _pendingReplenishAmount = 0;
         // Конструктор
-        public MainWindow(UserSession session, GameApiService gameService)
+        public MainWindow(UserSession session, GameApiService gameService, UserApiService userService, CartApiService cartService, ILogger logger)
         {
             InitializeComponent();
             _gameService = gameService;
-            _userService = App.AppHost!.Services.GetRequiredService<UserApiService>();
-            _logger = App.AppHost!.Services.GetRequiredService<ILogger>();
-
-            // 2. ЗБЕРІГАЄМО СЕСІЮ В НАШЕ ПОЛЕ
+            _userService = userService;
+            _logger = logger;
+            _cartService = cartService;
             _userSession = session;
 
             // Дістаємо юзера з сесії
@@ -79,7 +78,6 @@ namespace NovaGames.UI
                 }
             };
 
-            _cartService = App.AppHost!.Services.GetRequiredService<CartApiService>();
             // Підписуємося на оновлення з ProfileView
             _userSession.CurrentUserUpdated += UpdateHeaderAvatar;
             // ПІДПИСКА НА ОНОВЛЕННЯ КОШИКА

@@ -1,184 +1,115 @@
-﻿using Microsoft.Extensions.DependencyInjection;
 using NovaGames.Core.Entities;
-using NovaGames.Core.Services;
 using NovaGames.UI.Models.DTOs;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
-using System.Windows;
 
 namespace NovaGames.UI.Services
 {
     public class GameApiService
     {
         private readonly HttpClient _httpClient;
-        private const string BaseUrl = "https://localhost:7232/api/v1/games";
-        private const string UploadUrl = "https://localhost:7232/api/v1/upload/image";
 
-        public GameApiService()
+        public GameApiService(HttpClient httpClient)
         {
-            _httpClient = new HttpClient();
+            _httpClient = httpClient;
         }
 
-        // БАЗОВИЙ МЕТОД ДЛЯ ВСІХ АВТОРИЗОВАНИХ ЗАПИТІВ
-        private async Task<HttpResponseMessage> ExecuteWithAuthAsync(Func<HttpRequestMessage> requestFactory, bool requireAuth = true)
-        {
-            var session = App.AppHost!.Services.GetRequiredService<UserSession>();
-            var request = requestFactory();
-
-            if (requireAuth && !string.IsNullOrEmpty(session.Token))
-                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", session.Token);
-
-            var response = await _httpClient.SendAsync(request);
-
-            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && requireAuth)
-            {
-                var authService = App.AppHost!.Services.GetRequiredService<AuthApiService>();
-                if (await authService.RefreshTokensAsync())
-                {
-                    var retryRequest = requestFactory();
-                    retryRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", session.Token);
-                    response = await _httpClient.SendAsync(retryRequest);
-                }
-                else
-                {
-                    throw new UnauthorizedAccessException("Ваша сесія закінчилася. Будь ласка, увійдіть знову.");
-                }
-            }
-
-            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
-            {
-                throw new UnauthorizedAccessException("Ваші права доступу були змінені. Доступ заборонено.");
-            }
-
-            response.EnsureSuccessStatusCode();
-            return response;
-        }
-
-        // ПУБЛІЧНІ МЕТОДИ
         public async Task<List<Game>> GetAllGamesAsync(bool forAdmin = false)
         {
             try
             {
-                string url = forAdmin ? $"{BaseUrl}/admin/all" : BaseUrl;
-                var response = await ExecuteWithAuthAsync(() => new HttpRequestMessage(HttpMethod.Get, url), requireAuth: forAdmin);
-                return await response.Content.ReadFromJsonAsync<List<Game>>() ?? new List<Game>();
+                string endpoint = forAdmin ? "games/admin/all" : "games";
+                var response = await _httpClient.GetAsync(endpoint);
+                if (response.IsSuccessStatusCode)
+                {
+                    return await response.Content.ReadFromJsonAsync<List<Game>>() ?? new List<Game>();
+                }
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Помилка підключення до API: {ex.Message}");
-                return new List<Game>();
+                System.Diagnostics.Debug.WriteLine($"Помилка підключення до API ігор: {ex.Message}");
             }
+            return new List<Game>();
         }
 
         public async Task<Game?> CreateGameAsync(Game game)
         {
-            var response = await ExecuteWithAuthAsync(() =>
-            {
-                var request = new HttpRequestMessage(HttpMethod.Post, BaseUrl);
-                request.Content = JsonContent.Create(game);
-                return request;
-            });
-
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<Game>();
-            }
-            return null;
+            var response = await _httpClient.PostAsJsonAsync("games", game);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<Game>();
         }
 
         public async Task UpdateGameAsync(int id, Game game)
         {
-            await ExecuteWithAuthAsync(() =>
-            {
-                var request = new HttpRequestMessage(HttpMethod.Put, $"{BaseUrl}/{id}");
-                request.Content = JsonContent.Create(game);
-                return request;
-            });
+            var response = await _httpClient.PutAsJsonAsync($"games/{id}", game);
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteGameAsync(int id)
         {
-            await ExecuteWithAuthAsync(() => new HttpRequestMessage(HttpMethod.Delete, $"{BaseUrl}/{id}"));
+            var response = await _httpClient.DeleteAsync($"games/{id}");
+            response.EnsureSuccessStatusCode();
         }
 
         public async Task<string> UploadFileAsync(string filePath, string gameTitle, string imageType)
         {
-            try
-            {
-                var response = await ExecuteWithAuthAsync(() =>
-                {
-                    var request = new HttpRequestMessage(HttpMethod.Post, UploadUrl);
-                    var form = new MultipartFormDataContent();
+            var form = new MultipartFormDataContent();
+            var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+            var fileContent = new StreamContent(fileStream);
 
-                    var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-                    var fileContent = new StreamContent(fileStream);
+            var ext = Path.GetExtension(filePath).ToLower();
+            var mimeType = ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : ext == ".ico" ? "image/x-icon" : "image/jpeg";
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(mimeType);
 
-                    var ext = Path.GetExtension(filePath).ToLower();
-                    var mimeType = ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : ext == ".ico" ? "image/x-icon" : "image/jpeg";
-                    fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(mimeType);
+            form.Add(fileContent, "file", Path.GetFileName(filePath));
+            form.Add(new StringContent(gameTitle), "gameTitle");
+            form.Add(new StringContent(imageType), "imageType");
 
-                    form.Add(fileContent, "file", Path.GetFileName(filePath));
-                    form.Add(new StringContent(gameTitle), "gameTitle");
-                    form.Add(new StringContent(imageType), "imageType");
+            var response = await _httpClient.PostAsync("upload/image", form);
+            response.EnsureSuccessStatusCode();
 
-                    request.Content = form;
-                    return request;
-                });
-
-                var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
-                return result?.Url ?? string.Empty;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Помилка завантаження файлу: {ex.Message}");
-                throw;
-            }
+            var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
+            return result?.Url ?? string.Empty;
         }
 
         public async Task<Game?> GetGameByIdAsync(int id)
         {
             try
             {
-                // requireAuth: false, бо сторінку гри може дивитися будь-хто
-                var response = await ExecuteWithAuthAsync(() => new HttpRequestMessage(HttpMethod.Get, $"{BaseUrl}/{id}"), requireAuth: false);
-
+                var response = await _httpClient.GetAsync($"games/{id}");
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync<Game>();
                 }
-                return null;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Помилка завантаження гри: {ex.Message}");
-                return null;
             }
+            return null;
         }
 
         public async Task<string> UploadGameArchiveAsync(int gameId, string filePath)
         {
             try
             {
-                var response = await ExecuteWithAuthAsync(() =>
-                {
-                    var request = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/{gameId}/upload-archive");
-                    var form = new MultipartFormDataContent();
+                var form = new MultipartFormDataContent();
+                var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+                var fileContent = new StreamContent(fileStream);
 
-                    var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-                    var fileContent = new StreamContent(fileStream);
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+                form.Add(fileContent, "file", Path.GetFileName(filePath));
 
-                    fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/zip");
-                    form.Add(fileContent, "file", Path.GetFileName(filePath));
+                var response = await _httpClient.PostAsync($"games/{gameId}/upload-archive", form);
+                response.EnsureSuccessStatusCode();
 
-                    request.Content = form;
-                    return request;
-                });
-
-                var result = await response.Content.ReadFromJsonAsync<System.Collections.Generic.Dictionary<string, string>>();
+                var result = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
                 return result?["path"] ?? string.Empty;
             }
             catch (Exception ex)
@@ -192,68 +123,43 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await _httpClient.GetAsync($"api/v1/games/{gameId}/has-owners");
-
-                string rawJson = await response.Content.ReadAsStringAsync();
-
+                var response = await _httpClient.GetAsync($"games/{gameId}/has-owners");
                 if (response.IsSuccessStatusCode)
                 {
-                    using var doc = System.Text.Json.JsonDocument.Parse(rawJson);
-                    bool hasOwners = doc.RootElement.GetProperty("hasOwners").GetBoolean();
-
-                    return hasOwners;
+                    string rawJson = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(rawJson);
+                    return doc.RootElement.GetProperty("hasOwners").GetBoolean();
                 }
-
-                System.Diagnostics.Debug.WriteLine($"Помилка API: {response.StatusCode}. Відповідь: {rawJson}");
-                return true;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Exception in HasGameOwnersAsync: {ex.Message}");
-                return true;
             }
+            return true;
         }
-
-        private class UploadResponse
-        {
-            public string Url { get; set; } = string.Empty;
-        }
-
-        // МЕТОДИ ДЛЯ ВІДГУКІВ
 
         public async Task<List<ReviewResponseDto>> GetReviewsForGameAsync(int productId)
         {
             try
             {
-                // requireAuth: false - читати можуть всі
-                string url = $"https://localhost:7232/api/reviews/product/{productId}";
-                var response = await ExecuteWithAuthAsync(() => new HttpRequestMessage(HttpMethod.Get, url), requireAuth: false);
-
+                var response = await _httpClient.GetAsync($"reviews/product/{productId}");
                 if (response.IsSuccessStatusCode)
                 {
                     return await response.Content.ReadFromJsonAsync<List<ReviewResponseDto>>() ?? new List<ReviewResponseDto>();
                 }
-                return new List<ReviewResponseDto>();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Помилка завантаження відгуків: {ex.Message}");
-                return new List<ReviewResponseDto>();
             }
+            return new List<ReviewResponseDto>();
         }
 
         public async Task<bool> AddReviewAsync(CreateReviewDto dto)
         {
             try
             {
-                // requireAuth: true - писати можуть тільки авторизовані юзери з дійсним JWT-токеном
-                var response = await ExecuteWithAuthAsync(() =>
-                {
-                    var request = new HttpRequestMessage(HttpMethod.Post, "https://localhost:7232/api/reviews");
-                    request.Content = JsonContent.Create(dto);
-                    return request;
-                }, requireAuth: true);
-
+                var response = await _httpClient.PostAsJsonAsync("reviews", dto);
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
@@ -267,13 +173,7 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await ExecuteWithAuthAsync(() =>
-                {
-                    var request = new HttpRequestMessage(HttpMethod.Put, $"https://localhost:7232/api/reviews/{reviewId}");
-                    request.Content = JsonContent.Create(dto);
-                    return request;
-                }, requireAuth: true);
-
+                var response = await _httpClient.PutAsJsonAsync($"reviews/{reviewId}", dto);
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
@@ -287,11 +187,7 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await ExecuteWithAuthAsync(() =>
-                {
-                    return new HttpRequestMessage(HttpMethod.Delete, $"https://localhost:7232/api/reviews/{reviewId}");
-                }, requireAuth: true);
-
+                var response = await _httpClient.DeleteAsync($"reviews/{reviewId}");
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
@@ -299,6 +195,11 @@ namespace NovaGames.UI.Services
                 System.Diagnostics.Debug.WriteLine($"Помилка видалення відгуку: {ex.Message}");
                 return false;
             }
+        }
+
+        private class UploadResponse
+        {
+            public string Url { get; set; } = string.Empty;
         }
     }
 }

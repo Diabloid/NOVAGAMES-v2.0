@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaGames.API.Data;
@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace NovaGames.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/v1/[controller]")]
     public class ReviewsController : ControllerBase
     {
         private readonly AppDbContext _context;

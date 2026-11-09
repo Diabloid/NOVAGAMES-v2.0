@@ -1,33 +1,29 @@
-﻿using Microsoft.Extensions.DependencyInjection;
 using NovaGames.Core.Entities;
-using NovaGames.Core.Services;
+using System;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Threading.Tasks;
 
 namespace NovaGames.UI.Services
 {
-    // Допоміжний клас для пакування даних логіну
     public class LoginRequest
     {
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }
 
-    // Допоміжний клас для пакування даних реєстрації
     public class RegisterRequest
     {
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }
 
-    // Допоміжний клас для пакування даних оновлення токенів
     public class RefreshRequest
     {
         public string Token { get; set; } = string.Empty;
         public string RefreshToken { get; set; } = string.Empty;
     }
 
-    // Допоміжний клас для пакування відповіді з токеном
     public class AuthResponse
     {
         public User User { get; set; } = null!;
@@ -38,11 +34,14 @@ namespace NovaGames.UI.Services
     public class AuthApiService
     {
         private readonly HttpClient _httpClient;
-        private const string BaseUrl = "https://localhost:7232/api/v1/auth";
+        private readonly UserSession _userSession;
+        private readonly TokenStorageService _tokenStorage;
 
-        public AuthApiService()
+        public AuthApiService(HttpClient httpClient, UserSession userSession, TokenStorageService tokenStorage)
         {
-            _httpClient = new HttpClient();
+            _httpClient = httpClient;
+            _userSession = userSession;
+            _tokenStorage = tokenStorage;
         }
 
         public async Task<AuthResponse?> AuthenticateAsync(string username, string password)
@@ -50,7 +49,7 @@ namespace NovaGames.UI.Services
             try
             {
                 var request = new LoginRequest { Username = username, Password = password };
-                var response = await _httpClient.PostAsJsonAsync($"{BaseUrl}/login", request);
+                var response = await _httpClient.PostAsJsonAsync("auth/login", request);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -61,7 +60,7 @@ namespace NovaGames.UI.Services
             }
             catch (HttpRequestException)
             {
-                throw new System.Exception("Не вдалося підключитися до сервера. Перевірте підключення.");
+                throw new Exception("Не вдалося підключитися до сервера. Перевірте підключення.");
             }
         }
 
@@ -70,48 +69,49 @@ namespace NovaGames.UI.Services
             try
             {
                 var request = new RegisterRequest { Username = username, Password = password };
-
-                // Робимо POST запит на реєстрацію
-                var response = await _httpClient.PostAsJsonAsync($"{BaseUrl}/register", request);
-
-                // Якщо статус 200-299, значить успіх
+                var response = await _httpClient.PostAsJsonAsync("auth/register", request);
                 return response.IsSuccessStatusCode;
             }
             catch (HttpRequestException)
             {
-                throw new System.Exception("Не вдалося підключитися до сервера. Перевірте підключення.");
+                throw new Exception("Не вдалося підключитися до сервера. Перевірте підключення.");
             }
         }
 
         public async Task<bool> RefreshTokensAsync()
         {
-            var session = App.AppHost!.Services.GetRequiredService<UserSession>();
-            if (string.IsNullOrEmpty(session.Token) || string.IsNullOrEmpty(session.RefreshToken))
+            if (string.IsNullOrEmpty(_userSession.Token) || string.IsNullOrEmpty(_userSession.RefreshToken))
                 return false;
 
             var request = new RefreshRequest
             {
-                Token = session.Token,
-                RefreshToken = session.RefreshToken
+                Token = _userSession.Token,
+                RefreshToken = _userSession.RefreshToken
             };
 
-            var response = await _httpClient.PostAsJsonAsync($"{BaseUrl}/refresh", request);
-
-            if (response.IsSuccessStatusCode)
+            try
             {
-                var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
-                if (result != null)
+                var response = await _httpClient.PostAsJsonAsync("auth/refresh", request);
+
+                if (response.IsSuccessStatusCode)
                 {
-                    session.Token = result.Token;
-                    session.RefreshToken = result.RefreshToken;
-                    session.CurrentUser = result.User;
+                    var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
+                    if (result != null)
+                    {
+                        _userSession.Token = result.Token;
+                        _userSession.RefreshToken = result.RefreshToken;
+                        _userSession.CurrentUser = result.User;
 
-                    var tokenStorage = App.AppHost!.Services.GetRequiredService<TokenStorageService>();
-                    tokenStorage.SaveTokens(result.Token, result.RefreshToken);
-
-                    return true;
+                        _tokenStorage.SaveTokens(result.Token, result.RefreshToken);
+                        return true;
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"RefreshTokensAsync error: {ex.Message}");
+            }
+
             return false;
         }
     }
