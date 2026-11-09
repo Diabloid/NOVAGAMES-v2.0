@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using NovaGames.Core.Entities;
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
@@ -106,6 +106,7 @@ namespace NovaGames.UI.Views
         {
             return _currentSort switch
             {
+                "Рейтингом (від найвищого)" => list.OrderByDescending(g => g.AverageRating).ToList(),
                 "Ціною (від низької до високої)" => list.OrderBy(g => g.FinalPrice).ToList(),
                 "Ціною (від високої до низької)" => list.OrderByDescending(g => g.FinalPrice).ToList(),
                 "Назвою (А-Я)" => list.OrderBy(g => g.Title).ToList(),

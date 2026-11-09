@@ -143,7 +143,10 @@ namespace NovaGames.UI
             }
             catch (Exception ex)
             {
-                await _appLogger?.LogAsync($"CRITICAL STARTUP ERROR: {ex.Message}", LogType.ERROR);
+                if (_appLogger != null)
+                {
+                    await _appLogger.LogAsync($"CRITICAL STARTUP ERROR: {ex.Message}", LogType.ERROR);
+                }
                 MessageBox.Show($"Критична помилка під час запуску: {ex.Message}", "Помилка", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
             }

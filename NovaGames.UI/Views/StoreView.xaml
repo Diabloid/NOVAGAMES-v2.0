@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="NovaGames.UI.Views.StoreView"
+<UserControl x:Class="NovaGames.UI.Views.StoreView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent">
@@ -197,6 +197,7 @@
                 <TextBlock Text="Сортувати за" Foreground="#666666" FontWeight="Bold" FontSize="12" Margin="0,0,0,10"/>
                 <ComboBox x:Name="comboSort" Height="35" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="ComboSort_SelectionChanged" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}">
                     <ComboBoxItem Content="Замовчуванням" IsSelected="True"/>
+                    <ComboBoxItem Content="Рейтингом (від найвищого)"/>
                     <ComboBoxItem Content="Ціною (від низької до високої)"/>
                     <ComboBoxItem Content="Ціною (від високої до низької)"/>
                     <ComboBoxItem Content="Назвою (А-Я)"/>

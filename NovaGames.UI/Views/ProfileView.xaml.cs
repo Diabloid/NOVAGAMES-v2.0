@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32; // Для діалогу вибору файлу (аватарки)
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
@@ -18,8 +18,8 @@ namespace NovaGames.UI.Views
     {
         private readonly UserSession _userSession;
         private readonly UserApiService _userService;
-        private SubscriptionsView _subsView;
-        private PurchasesView _purchasesView;
+        private SubscriptionsView? _subsView;
+        private PurchasesView? _purchasesView;
         private readonly ILogger _logger;
 
         private bool _isWaitingForCode = false;

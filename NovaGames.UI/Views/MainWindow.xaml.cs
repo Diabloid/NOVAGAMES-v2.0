@@ -33,7 +33,7 @@ namespace NovaGames.UI
         private AdminView? _adminView;
         private ProfileView? _profileView;
         private GameDetailsView? _gameDetailsView;
-        private CartView _cartView;
+        private CartView? _cartView;
         private WindowState _previousState;
         private readonly ILogger _logger;
 

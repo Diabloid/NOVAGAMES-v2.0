@@ -1,4 +1,4 @@
-﻿<Window x:Class="NovaGames.UI.MainWindow"
+<Window x:Class="NovaGames.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:tb="clr-namespace:Hardcodet.Wpf.TaskbarNotification;assembly=Hardcodet.NotifyIcon.Wpf"
@@ -156,7 +156,7 @@
             </Grid.RowDefinitions>
 
             <!-- ТРЕЙ -->
-            <tb:TaskbarIcon x:Name="MyNotifyIcon" ToolTipText="NOVA GAMES Store" IconSource="/Assets/LOGO.ico" Visibility="Visible">
+            <tb:TaskbarIcon x:Name="MyNotifyIcon" ToolTipText="NOVA GAMES Store" IconSource="/Assets/LOGO.ico" Visibility="Visible" TrayMouseDoubleClick="Tray_Restore_Click">
                 <tb:TaskbarIcon.ContextMenu>
                     <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
                         <MenuItem Header="Відкрити Nova Games" Click="Tray_Restore_Click" FontWeight="Bold" Style="{StaticResource DarkMenuItemStyle}"/>

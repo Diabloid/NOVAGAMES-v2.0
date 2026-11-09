@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
 using NovaGames.Core.Services;
@@ -136,8 +136,8 @@ namespace NovaGames.UI.Views
             UpdateAvailable
         }
 
-        private LibraryGameDto _selectedGame;
-        public LibraryGameDto SelectedGame
+        private LibraryGameDto? _selectedGame;
+        public LibraryGameDto? SelectedGame
         {
             get => _selectedGame;
             set { _selectedGame = value; OnPropertyChanged(nameof(SelectedGame)); }
@@ -473,8 +473,8 @@ namespace NovaGames.UI.Views
                 bool isLocallyInstalled = _installerService.IsGameInstalled(selected.Title);
                 CurrentInstallState = isLocallyInstalled ? GameInstallState.ReadyToPlay : GameInstallState.NotInstalled;
 
-                ((StackPanel)panelGameDetails.Children[0]).Visibility = Visibility.Collapsed;
-                ((ScrollViewer)panelGameDetails.Children[1]).Visibility = Visibility.Visible;
+                panelEmptySelection.Visibility = Visibility.Collapsed;
+                scrollGameDetails.Visibility = Visibility.Visible;
 
                 txtReviewInput.Text = string.Empty;
                 _currentRating = 0;
@@ -486,10 +486,10 @@ namespace NovaGames.UI.Views
             {
                 SelectedGame = null;
                 ReviewsList.Clear();
-                if (panelGameDetails.Children.Count > 1)
+                if (panelEmptySelection != null && scrollGameDetails != null)
                 {
-                    ((StackPanel)panelGameDetails.Children[0]).Visibility = Visibility.Visible;
-                    ((ScrollViewer)panelGameDetails.Children[1]).Visibility = Visibility.Collapsed;
+                    panelEmptySelection.Visibility = Visibility.Visible;
+                    scrollGameDetails.Visibility = Visibility.Collapsed;
                 }
             }
         }

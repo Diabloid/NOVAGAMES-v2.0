@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NovaGames.Core.Entities
@@ -9,13 +9,13 @@ namespace NovaGames.Core.Entities
 
         // Хто залишив відгук
         public int UserId { get; set; }
-        public User User { get; set; }
+        public User? User { get; set; }
 
         // На який продукт залишили відгук
         public int ProductId { get; set; }
 
         [ForeignKey("ProductId")]
-        public Game Game { get; set; }
+        public Game? Game { get; set; }
 
         // Оцінка від 1 до 5
         public int Rating { get; set; }

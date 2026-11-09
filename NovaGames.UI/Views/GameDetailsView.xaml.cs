@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using NovaGames.Core.Entities;
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
@@ -26,7 +26,7 @@ namespace NovaGames.UI.Views
         private readonly ILogger _logger;
         private Game? _currentGame;
 
-        private DispatcherTimer _slideshowTimer;
+        private DispatcherTimer? _slideshowTimer;
         private List<string> _screenshotUrls = new List<string>();
 
         private readonly GameApiService _gameApiService;
@@ -100,11 +100,11 @@ namespace NovaGames.UI.Views
 
                     listScreenshots.SelectedIndex = 0;
 
-                    _slideshowTimer.Start();
+                    _slideshowTimer?.Start();
                 }
                 else
                 {
-                    _slideshowTimer.Stop();
+                    _slideshowTimer?.Stop();
                     listScreenshots.ItemsSource = null;
                     SetMainScreenshot(_currentGame.ImagePath);
                 }
@@ -246,8 +246,8 @@ namespace NovaGames.UI.Views
 
         private void ResetTimer()
         {
-            _slideshowTimer.Stop();
-            _slideshowTimer.Start();
+            _slideshowTimer?.Stop();
+            _slideshowTimer?.Start();
         }
 
         private void InitTimer()
