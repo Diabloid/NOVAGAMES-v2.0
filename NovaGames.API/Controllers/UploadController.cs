@@ -8,7 +8,7 @@ namespace NovaGames.API.Controllers
 {
     [Route("api/v1/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [Authorize(Policy = "DeveloperAccess")]
     public class UploadController : ControllerBase
     {
         private readonly IWebHostEnvironment _env;

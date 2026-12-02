@@ -41,7 +41,17 @@ namespace NovaGames.Core.Entities
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
         public List<string> Genres { get; set; } = new List<string>();
         public bool IsPublished { get; set; } = true;
+        public int? DeveloperId { get; set; }
+        public GameStatus Status { get; set; } = GameStatus.Published;
+        public string? ModeratorFeedback { get; set; }
+        public DateTime? SubmittedAt { get; set; }
+        public DateTime? ReviewedAt { get; set; }
         public GameMedia Media { get; set; } = new GameMedia();
+
+        public bool CanDeveloperEdit() => Status == GameStatus.Draft || Status == GameStatus.NeedsRevision;
+        public bool CanDeveloperSubmit() => Status == GameStatus.Draft || Status == GameStatus.NeedsRevision;
+        public bool CanDeveloperDelete() => Status == GameStatus.Draft || Status == GameStatus.Rejected || Status == GameStatus.Removed;
+        public bool IsVisibleInStore() => IsPublished && Status == GameStatus.Published;
         [JsonIgnore]
         public bool HasDiscount => Discount > 0;
         [JsonIgnore]

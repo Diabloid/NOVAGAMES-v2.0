@@ -23,6 +23,7 @@ namespace NovaGames.API.Data
         public DbSet<SavedCard> SavedCards { get; set; }
         public DbSet<Review> Reviews { get; set; }
         public DbSet<ReviewReport> ReviewReports { get; set; }
+        public DbSet<DeveloperApplication> DeveloperApplications { get; set; }
 
         // Правила
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -188,6 +189,40 @@ namespace NovaGames.API.Data
             {
                 entity.Property(us => us.PaymentMethod).HasMaxLength(32);
                 entity.Property(us => us.LastPaymentStatus).HasMaxLength(120);
+            });
+
+            // 6. Налаштування Порталу розробника та заявок
+            modelBuilder.Entity<User>()
+                .Property(u => u.DeveloperStudioName).HasMaxLength(120);
+
+            modelBuilder.Entity<Game>(entity =>
+            {
+                entity.Property(g => g.Status)
+                      .HasConversion<string>()
+                      .HasMaxLength(32);
+                entity.Property(g => g.ModeratorFeedback).HasMaxLength(1500);
+                entity.HasOne<User>()
+                      .WithMany()
+                      .HasForeignKey(g => g.DeveloperId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<DeveloperApplication>(entity =>
+            {
+                entity.Property(a => a.Status)
+                      .HasConversion<string>()
+                      .HasMaxLength(32);
+                entity.Property(a => a.StudioName).HasMaxLength(120);
+                entity.Property(a => a.ContactInfo).HasMaxLength(200);
+                entity.Property(a => a.PortfolioUrl).HasMaxLength(300);
+                entity.Property(a => a.SampleGameInfo).HasMaxLength(300);
+                entity.Property(a => a.Pitch).HasMaxLength(2000);
+                entity.Property(a => a.AdminComment).HasMaxLength(1000);
+
+                entity.HasOne(a => a.User)
+                      .WithMany()
+                      .HasForeignKey(a => a.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

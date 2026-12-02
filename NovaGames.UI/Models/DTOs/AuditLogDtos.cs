@@ -126,6 +126,18 @@ namespace NovaGames.UI.Models.DTOs
                 "SUBSCRIPTION_RENEWAL_FAILED" => "Помилка списання підписки",
                 "SUBSCRIPTION_CATALOG_UPDATED" => "Оновлення пулу підписки",
                 "DELIVERY_INFO_UPDATE" => "Оновлення адреси доставки",
+                "DEVELOPER_APP_SUBMITTED" => "Заявка на розробника",
+                "DEVELOPER_APP_APPROVED" => "Схвалення розробника",
+                "DEVELOPER_APP_REJECTED" => "Відхилення розробника",
+                "DEV_GAME_DRAFT_CREATE" => "Чернетка гри розробника",
+                "DEV_GAME_UPDATE" => "Редагування гри розробником",
+                "DEV_GAME_DELETE" => "Видалення чернетки розробником",
+                "GAME_SUBMITTED" => "Подача гри на модерацію",
+                "GAME_APPROVED" => "Схвалення й публікація гри",
+                "GAME_REVISION_REQUESTED" => "Запит правок по грі",
+                "GAME_REJECTED" => "Відхилення гри",
+                "GAME_PUBLISH_TOGGLED" => "Зміна публікації гри",
+                "USER_DEVELOPER_STATUS" => "Зміна статусу розробника",
                 _ => actionType
             };
         }

@@ -11,6 +11,8 @@ namespace NovaGames.Core.Entities
         [JsonIgnore]
         public string PasswordHash { get; set; } = string.Empty;
         public UserRole Role { get; set; } = UserRole.Client;
+        public bool IsDeveloper { get; set; } = false;
+        public string? DeveloperStudioName { get; set; }
         public decimal WalletBalance { get; set; } = 0.0m;
         public DateTime LastLoginDate { get; set; } = DateTime.UtcNow;
         public string? AvatarUrl { get; set; }

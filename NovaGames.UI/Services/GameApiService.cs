@@ -57,6 +57,81 @@ namespace NovaGames.UI.Services
             response.EnsureSuccessStatusCode();
         }
 
+        public async Task<ApiActionResult> TogglePublishAsync(int gameId)
+        {
+            try
+            {
+                var response = await _httpClient.PostAsync($"games/{gameId}/toggle-publish", null);
+                string raw = await response.Content.ReadAsStringAsync();
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(raw);
+                        if (doc.RootElement.TryGetProperty("message", out var msg))
+                            return new ApiActionResult { Success = true, Message = msg.GetString() ?? "Статус публікації оновлено." };
+                    }
+                    catch { }
+                    return new ApiActionResult { Success = true, Message = "Статус публікації оновлено." };
+                }
+                return new ApiActionResult { Success = false, Message = string.IsNullOrWhiteSpace(raw) ? "Помилка оновлення." : raw.Trim('"') };
+            }
+            catch (Exception ex)
+            {
+                return new ApiActionResult { Success = false, Message = $"Помилка з'єднання: {ex.Message}" };
+            }
+        }
+
+        public async Task<ApiActionResult> RequestRevisionAsync(int gameId, string reason)
+        {
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync($"games/{gameId}/request-revision", new { Reason = reason });
+                string raw = await response.Content.ReadAsStringAsync();
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(raw);
+                        if (doc.RootElement.TryGetProperty("message", out var msg))
+                            return new ApiActionResult { Success = true, Message = msg.GetString() ?? "Запит на правки надіслано." };
+                    }
+                    catch { }
+                    return new ApiActionResult { Success = true, Message = "Запит на правки надіслано." };
+                }
+                return new ApiActionResult { Success = false, Message = string.IsNullOrWhiteSpace(raw) ? "Помилка запиту." : raw.Trim('"') };
+            }
+            catch (Exception ex)
+            {
+                return new ApiActionResult { Success = false, Message = $"Помилка з'єднання: {ex.Message}" };
+            }
+        }
+
+        public async Task<ApiActionResult> RemoveGameWithReasonAsync(int gameId, string reason)
+        {
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync($"games/{gameId}/remove", new { Reason = reason });
+                string raw = await response.Content.ReadAsStringAsync();
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(raw);
+                        if (doc.RootElement.TryGetProperty("message", out var msg))
+                            return new ApiActionResult { Success = true, Message = msg.GetString() ?? "Гру видалено." };
+                    }
+                    catch { }
+                    return new ApiActionResult { Success = true, Message = "Гру видалено." };
+                }
+                return new ApiActionResult { Success = false, Message = string.IsNullOrWhiteSpace(raw) ? "Помилка видалення." : raw.Trim('"') };
+            }
+            catch (Exception ex)
+            {
+                return new ApiActionResult { Success = false, Message = $"Помилка з'єднання: {ex.Message}" };
+            }
+        }
+
         public async Task<string> UploadFileAsync(string filePath, string gameTitle, string imageType)
         {
             var form = new MultipartFormDataContent();

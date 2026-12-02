@@ -169,6 +169,32 @@ namespace NovaGames.API.Controllers
             return Ok(new { Token = newJwtToken, RefreshToken = newRefreshToken, User = user });
         }
 
+        // Оновлення сесії та JWT для вже авторизованого користувача (підтягує нову роль / IsDeveloper без перелогіну)
+        [HttpPost("refresh-session")]
+        [Microsoft.AspNetCore.Authorization.Authorize]
+        public async Task<IActionResult> RefreshSession()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId))
+                return Unauthorized();
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null) return Unauthorized();
+
+            if (user.IsBanned && user.IsBanActive())
+            {
+                var banError = ModerationHelper.CreateBanError(user);
+                return StatusCode(StatusCodes.Status403Forbidden, banError);
+            }
+
+            var newJwtToken = GenerateJwtToken(user);
+            var newRefreshToken = GenerateRefreshToken();
+            user.RefreshToken = newRefreshToken;
+            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Token = newJwtToken, RefreshToken = newRefreshToken, User = user });
+        }
+
         private string GenerateJwtToken(User user)
         {
             var jwtSettings = _config.GetSection("JwtSettings");
@@ -180,7 +206,8 @@ namespace NovaGames.API.Controllers
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-               new Claim(ClaimTypes.Role, user.Role.ToString())
+                new Claim(ClaimTypes.Role, user.Role.ToString()),
+                new Claim("IsDeveloper", user.IsDeveloper ? "true" : "false")
             };
 
             var token = new JwtSecurityToken(

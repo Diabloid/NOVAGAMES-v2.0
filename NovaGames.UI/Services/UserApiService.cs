@@ -40,6 +40,16 @@ namespace NovaGames.UI.Services
             response.EnsureSuccessStatusCode();
         }
 
+        public async Task UpdateDeveloperStatusAsync(int userId, bool isDeveloper, string? studioName = null)
+        {
+            var response = await _httpClient.PutAsJsonAsync($"users/{userId}/developer-status", new
+            {
+                IsDeveloper = isDeveloper,
+                StudioName = studioName
+            });
+            response.EnsureSuccessStatusCode();
+        }
+
         public async Task BlockUserAsync(int userId)
         {
             var response = await _httpClient.PostAsync($"users/{userId}/block", null);

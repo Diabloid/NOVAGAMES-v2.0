@@ -58,6 +58,27 @@ namespace NovaGames.API.Controllers
             return NoContent();
         }
 
+        // PUT: api/v1/users/5/developer-status (мульти-роль розробника, незалежна від Role)
+        [HttpPut("{id}/developer-status")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> UpdateDeveloperStatus(int id, [FromBody] UpdateDeveloperFlagDto dto)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound("Користувача не знайдено");
+
+            user.IsDeveloper = dto.IsDeveloper;
+            if (!string.IsNullOrWhiteSpace(dto.StudioName))
+                user.DeveloperStudioName = dto.StudioName.Trim();
+
+            await _context.SaveChangesAsync();
+
+            int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            await _auditLog.LogActionAsync(adminId, "USER_DEVELOPER_STATUS",
+                $"Статус розробника для користувача {user.Username} (ID:{id}) змінено на {(user.IsDeveloper ? "Активний" : "Вимкнено")}.");
+
+            return Ok(new { user.Id, user.IsDeveloper, user.DeveloperStudioName });
+        }
+
         // POST: api/v1/users/5/block
         [HttpPost("{id}/block")]
         [Authorize(Roles = "Admin,SuperAdmin")]

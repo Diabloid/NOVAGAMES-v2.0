@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaGames.API.Data;
+using NovaGames.API.DTOs;
 using NovaGames.API.Services;
 using NovaGames.Core.Entities;
 using System.Security.Claims;
@@ -24,26 +25,29 @@ namespace NovaGames.API.Controllers
         }
 
         // GET (ЧИТАННЯ)
-        // GET: api/games
+        // GET: api/v1/games (лише схвалені й опубліковані ігри на вітрині)
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Game>>> GetGames()
         {
             var publishedGames = await _context.Products
-                                               .Where(g => g.IsPublished == true)
+                                               .Where(g => g.IsPublished == true && g.Status == GameStatus.Published)
                                                .ToListAsync();
             return Ok(publishedGames);
         }
 
-        // GET: api/games/admin/all
+        // GET: api/v1/games/admin/all (каталог для адмін-контролю, без приватних чернеток розробників)
         [HttpGet("admin/all")]
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<ActionResult<IEnumerable<Game>>> GetAllGamesForAdmin()
         {
-            var allGames = await _context.Products.ToListAsync();
+            var allGames = await _context.Products
+                .Where(g => g.Status != GameStatus.Draft)
+                .OrderByDescending(g => g.Id)
+                .ToListAsync();
             return Ok(allGames);
         }
 
-        // GET: api/games/5
+        // GET: api/v1/games/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Game>> GetGame(int id)
         {
@@ -53,78 +57,113 @@ namespace NovaGames.API.Controllers
             return game;
         }
 
-        // POST (СТВОРЕННЯ)
-        // POST: api/games
+        // Пряме створення ігор адміном вимкнено — продукти створюються через Портал розробника
         [HttpPost]
         [Authorize(Roles = "Admin,SuperAdmin")]
-        public async Task<ActionResult<Game>> PostGame([FromBody] Game game)
+        public IActionResult PostGame()
         {
-            _context.Products.Add(game);
+            return StatusCode(StatusCodes.Status403Forbidden, "Створення ігор здійснюється виключно через Портал розробника.");
+        }
+
+        // Пряме редагування ігор адміном вимкнено — адмін запитує правки у розробника
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public IActionResult PutGame(int id)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, "Пряме редагування ігор адміном вимкнено. Надішліть розробнику запит на доопрацювання.");
+        }
+
+        // Перемикання видимості вже схваленої гри на вітрині (опубліковано / приховано)
+        [HttpPost("{id}/toggle-publish")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> TogglePublish(int id)
+        {
+            var game = await _context.Products.FindAsync(id);
+            if (game == null) return NotFound("Гру не знайдено.");
+
+            if (game.Status != GameStatus.Published)
+                return BadRequest("Змінювати статус публікації можна лише для схвалених ігор (статус «Опубліковано»).");
+
+            game.IsPublished = !game.IsPublished;
             await _context.SaveChangesAsync();
 
             int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await _auditLog.LogActionAsync(adminId, "GAME_CREATE", $"Створено гру: {game.Title} (ID:{game.Id})");
+            await _auditLog.LogActionAsync(adminId, "GAME_PUBLISH_TOGGLED",
+                $"Адмін змінив публікацію гри '{game.Title}' (ID:{id}) на {(game.IsPublished ? "Опубліковано" : "Приховано")}.");
 
-            return CreatedAtAction(nameof(GetGame), new { id = game.Id }, game);
+            return Ok(new
+            {
+                IsPublished = game.IsPublished,
+                Message = game.IsPublished
+                    ? $"Гру «{game.Title}» повернуто на вітрину магазину."
+                    : $"Гру «{game.Title}» знято з публікації."
+            });
         }
 
-        // PUT (ОНОВЛЕННЯ)
-        // PUT: api/games/5
-        [HttpPut("{id}")]
+        // Запит правок у розробника для гри з каталогу
+        [HttpPost("{id}/request-revision")]
         [Authorize(Roles = "Admin,SuperAdmin")]
-        public async Task<IActionResult> PutGame(int id, [FromBody] Game updatedGame)
+        public async Task<IActionResult> RequestRevision(int id, [FromBody] AdminReasonDto dto)
         {
-            if (id != updatedGame.Id)
-                return BadRequest("ID в URL не співпадає з ID в об'єкті.");
+            var game = await _context.Products.FindAsync(id);
+            if (game == null) return NotFound("Гру не знайдено.");
 
-            var existingGame = await _context.Products.FindAsync(id);
-            if (existingGame == null)
-                return NotFound("Гру не знайдено.");
+            if (string.IsNullOrWhiteSpace(dto.Reason))
+                return BadRequest("Вкажіть коментар — що саме потрібно виправити розробнику.");
 
-            CleanupOrphanedGameImages(existingGame.Media, updatedGame.Media);
+            game.Status = GameStatus.NeedsRevision;
+            game.IsPublished = false;
+            game.ModeratorFeedback = dto.Reason.Trim();
+            game.ReviewedAt = DateTime.UtcNow;
 
-            if (existingGame.GetType() == updatedGame.GetType())
-            {
-                _context.Entry(existingGame).CurrentValues.SetValues(updatedGame);
+            await _context.SaveChangesAsync();
 
-                existingGame.Genres = updatedGame.Genres;
-                existingGame.Media = updatedGame.Media;
+            int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            await _auditLog.LogActionAsync(adminId, "GAME_REVISION_REQUESTED",
+                $"Гру '{game.Title}' (ID:{id}) знято з вітрини та відправлено розробнику на правки. Коментар: {game.ModeratorFeedback}");
 
-                if (existingGame is DigitalGame existingDigital && updatedGame is DigitalGame updatedDigital)
-                {
-                    existingDigital.Requirements = updatedDigital.Requirements;
-                }
-            }
-            else
-            {
-                _context.Products.Remove(existingGame);
-                _context.Products.Add(updatedGame);
-            }
-
-            try
-            {
-                await _context.SaveChangesAsync();
-
-                int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-                await _auditLog.LogActionAsync(adminId, "GAME_UPDATE", $"Оновлено гру ID:{id} ({updatedGame.Title})");
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!GameExists(id)) return NotFound();
-                else throw;
-            }
-
-            return NoContent();
+            return Ok(new { Message = $"Гру «{game.Title}» повернуто розробнику на доопрацювання." });
         }
 
-        // DELETE (ВИДАЛЕННЯ)
-        // DELETE: api/games/5
+        // Видалення гри адміном із обов'язковою причиною для розробника (soft-remove зі збереженням фідбеку)
+        [HttpPost("{id}/remove")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> RemoveGameWithReason(int id, [FromBody] AdminReasonDto dto)
+        {
+            var game = await _context.Products.FindAsync(id);
+            if (game == null) return NotFound("Гру не знайдено.");
+
+            if (string.IsNullOrWhiteSpace(dto.Reason))
+                return BadRequest("Вкажіть причину видалення гри для розробника.");
+
+            game.Status = GameStatus.Removed;
+            game.IsPublished = false;
+            game.ModeratorFeedback = dto.Reason.Trim();
+            game.ReviewedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            await _auditLog.LogActionAsync(adminId, "GAME_DELETE",
+                $"Адмін видалив гру '{game.Title}' (ID:{id}) з каталогу. Причина: {game.ModeratorFeedback}");
+
+            return Ok(new { Message = $"Гру «{game.Title}» видалено з каталогу. Розробник отримає вказану причину." });
+        }
+
+        // DELETE: api/v1/games/5 (постійне видалення дозволене лише для вже видалених ігор без власників)
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> DeleteGame(int id)
         {
             var game = await _context.Products.FindAsync(id);
             if (game == null) return NotFound("Гру не знайдено.");
+
+            if (game.Status != GameStatus.Removed)
+                return BadRequest("Для видалення гри з каталогу скористайтеся дією видалення із зазначенням причини для розробника.");
+
+            bool hasOwners = await _context.UserLibraries.AnyAsync(l => l.ProductId == id);
+            if (hasOwners)
+                return BadRequest("Неможливо фізично видалити гру, яка є у бібліотеках користувачів.");
 
             string gameTitle = game.Title;
             DeletePhysicalImages(game.Media);
@@ -133,7 +172,7 @@ namespace NovaGames.API.Controllers
             await _context.SaveChangesAsync();
 
             int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await _auditLog.LogActionAsync(adminId, "GAME_DELETE", $"Видалено гру: {gameTitle} (ID:{id})");
+            await _auditLog.LogActionAsync(adminId, "GAME_DELETE", $"Остаточно видалено гру: {gameTitle} (ID:{id})");
 
             return NoContent();
         }
@@ -248,9 +287,9 @@ namespace NovaGames.API.Controllers
             }
         }
 
-        // POST: api/v1/games/5/upload-archive
+        // POST: api/v1/games/5/upload-archive (тільки автор-розробник у статусі Draft / NeedsRevision)
         [HttpPost("{id}/upload-archive")]
-        [Authorize(Roles = "Admin,SuperAdmin")]
+        [Authorize(Policy = "DeveloperAccess")]
         [DisableRequestSizeLimit]
         [RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
         public async Task<IActionResult> UploadGameArchive(int id, IFormFile file)
@@ -258,9 +297,16 @@ namespace NovaGames.API.Controllers
             if (file == null || file.Length == 0)
                 return BadRequest("Файл не вибрано або він порожній.");
 
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var game = await _context.Products.OfType<DigitalGame>().FirstOrDefaultAsync(g => g.Id == id);
             if (game == null)
                 return NotFound("Цифрову гру не знайдено.");
+
+            if (game.DeveloperId != userId)
+                return StatusCode(StatusCodes.Status403Forbidden, "Завантажувати білд може лише автор цієї гри.");
+
+            if (!game.CanDeveloperEdit())
+                return BadRequest("Оновлювати архів гри можна лише у статусі «Чернетка» або «Потребує правок».");
 
             // 1. Створюємо папку "games" всередині wwwroot на сервері
             string wwwRootPath = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");

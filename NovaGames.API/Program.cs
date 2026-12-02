@@ -77,6 +77,12 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("DeveloperAccess", policy =>
+        policy.RequireClaim("IsDeveloper", "true"));
+});
+
 var app = builder.Build();
 
 // Забезпечуємо, що при запуску додатку в базі даних буде створений SuperAdmin, якщо його ще немає
@@ -91,6 +97,7 @@ using (var scope = app.Services.CreateScope())
         {
             Username = "cute_metalhead",
             Role = UserRole.SuperAdmin,
+            IsDeveloper = true,
             WalletBalance = 10000,
             LastLoginDate = DateTime.UtcNow,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("NovaStore2026")
