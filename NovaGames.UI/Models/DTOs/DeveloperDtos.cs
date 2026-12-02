@@ -94,8 +94,14 @@ namespace NovaGames.UI.Models.DTOs
         public GameStatus Status { get; set; }
         public string? ModeratorFeedback { get; set; }
         public int? DeveloperId { get; set; }
+        public string DeveloperName { get; set; } = string.Empty;
         public string DeveloperUsername { get; set; } = string.Empty;
         public string DeveloperStudioName { get; set; } = string.Empty;
+        public double ShippingWeightKg { get; set; }
+        public int? StockQuantity { get; set; }
+        public int DurationMonths { get; set; }
+        public bool IncludesAllDigitalGames { get; set; }
+        public GameRequirements? Requirements { get; set; }
         public DateTime? SubmittedAt { get; set; }
         public DateTime? ReviewedAt { get; set; }
 
@@ -120,9 +126,19 @@ namespace NovaGames.UI.Models.DTOs
         public string StatusColorHex => FormatGameStatusColor(Status, IsPublished);
 
         [JsonIgnore]
-        public string DeveloperDisplay => string.IsNullOrWhiteSpace(DeveloperStudioName)
-            ? DeveloperUsername
-            : $"{DeveloperStudioName} (@{DeveloperUsername})";
+        public string DeveloperDisplay
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(DeveloperName))
+                    return string.IsNullOrWhiteSpace(DeveloperUsername) || DeveloperUsername == "Платформа" || DeveloperName.Equals(DeveloperUsername, StringComparison.OrdinalIgnoreCase)
+                        ? DeveloperName
+                        : $"{DeveloperName} (@{DeveloperUsername})";
+                return string.IsNullOrWhiteSpace(DeveloperStudioName)
+                    ? DeveloperUsername
+                    : $"{DeveloperStudioName} (@{DeveloperUsername})";
+            }
+        }
 
         [JsonIgnore]
         public bool HasFeedback => !string.IsNullOrWhiteSpace(ModeratorFeedback);

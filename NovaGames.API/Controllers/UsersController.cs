@@ -53,6 +53,8 @@ namespace NovaGames.API.Controllers
                 return BadRequest("Неможливо змінити права SuperAdmin'а!");
 
             user.Role = newRole;
+            // Звичайний модератор завжди має права модерації; Admin отримує їх лише за окремим прапорцем
+            user.IsModerator = newRole == UserRole.Moderator;
             await _context.SaveChangesAsync();
 
             return NoContent();
@@ -77,6 +79,27 @@ namespace NovaGames.API.Controllers
                 $"Статус розробника для користувача {user.Username} (ID:{id}) змінено на {(user.IsDeveloper ? "Активний" : "Вимкнено")}.");
 
             return Ok(new { user.Id, user.IsDeveloper, user.DeveloperStudioName });
+        }
+
+        // PUT: api/v1/users/5/moderator-status (мульти-роль модератора для адміністраторів)
+        [HttpPut("{id}/moderator-status")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> UpdateModeratorStatus(int id, [FromBody] UpdateModeratorFlagDto dto)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound("Користувача не знайдено");
+
+            if (user.Role != UserRole.Admin && user.Role != UserRole.SuperAdmin)
+                return BadRequest("Додаткові права модератора призначаються адміністраторам. Для звичайних користувачів змініть основну роль.");
+
+            user.IsModerator = dto.IsModerator;
+            await _context.SaveChangesAsync();
+
+            int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            await _auditLog.LogActionAsync(adminId, "USER_MODERATOR_STATUS",
+                $"Права модератора для адміністратора {user.Username} (ID:{id}) змінено на {(user.IsModerator ? "Надано" : "Знято")}.");
+
+            return Ok(new { user.Id, user.IsModerator });
         }
 
         // POST: api/v1/users/5/block

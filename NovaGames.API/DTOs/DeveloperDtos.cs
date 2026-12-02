@@ -45,10 +45,20 @@ namespace NovaGames.API.DTOs
         public string Reason { get; set; } = string.Empty;
     }
 
+    public class UpdateDiscountDto
+    {
+        public decimal Discount { get; set; }
+    }
+
     public class UpdateDeveloperFlagDto
     {
         public bool IsDeveloper { get; set; }
         public string? StudioName { get; set; }
+    }
+
+    public class UpdateModeratorFlagDto
+    {
+        public bool IsModerator { get; set; }
     }
 
     public class AdminGameSubmissionDto
@@ -70,8 +80,14 @@ namespace NovaGames.API.DTOs
         public GameStatus Status { get; set; }
         public string? ModeratorFeedback { get; set; }
         public int? DeveloperId { get; set; }
+        public string DeveloperName { get; set; } = string.Empty;
         public string DeveloperUsername { get; set; } = string.Empty;
         public string DeveloperStudioName { get; set; } = string.Empty;
+        public double ShippingWeightKg { get; set; }
+        public int? StockQuantity { get; set; }
+        public int DurationMonths { get; set; }
+        public bool IncludesAllDigitalGames { get; set; }
+        public GameRequirements? Requirements { get; set; }
         public DateTime? SubmittedAt { get; set; }
         public DateTime? ReviewedAt { get; set; }
     }

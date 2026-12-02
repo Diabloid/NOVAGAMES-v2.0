@@ -42,6 +42,7 @@ namespace NovaGames.Core.Entities
         public List<string> Genres { get; set; } = new List<string>();
         public bool IsPublished { get; set; } = true;
         public int? DeveloperId { get; set; }
+        public string DeveloperName { get; set; } = string.Empty;
         public GameStatus Status { get; set; } = GameStatus.Published;
         public string? ModeratorFeedback { get; set; }
         public DateTime? SubmittedAt { get; set; }

@@ -50,6 +50,15 @@ namespace NovaGames.UI.Services
             response.EnsureSuccessStatusCode();
         }
 
+        public async Task UpdateModeratorStatusAsync(int userId, bool isModerator)
+        {
+            var response = await _httpClient.PutAsJsonAsync($"users/{userId}/moderator-status", new
+            {
+                IsModerator = isModerator
+            });
+            response.EnsureSuccessStatusCode();
+        }
+
         public async Task BlockUserAsync(int userId)
         {
             var response = await _httpClient.PostAsync($"users/{userId}/block", null);

@@ -1,5 +1,6 @@
 using NovaGames.Core.Entities;
 using NovaGames.UI.Models.DTOs;
+using System.Text.Json;
 using Xunit;
 
 namespace NovaGames.Testing
@@ -63,6 +64,44 @@ namespace NovaGames.Testing
             Assert.Equal("Приховано адміном", AdminGameSubmissionDto.FormatGameStatusLabel(GameStatus.Published, false));
             Assert.Equal("Відхилено", AdminGameSubmissionDto.FormatGameStatusLabel(GameStatus.Rejected, false));
             Assert.Equal("Видалено адміном", AdminGameSubmissionDto.FormatGameStatusLabel(GameStatus.Removed, false));
+        }
+
+        [Fact]
+        public void Game_PolymorphicJsonRoundTrip_EmitsTypeDiscriminatorAndPreservesDeveloperName()
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            Game digital = new DigitalGame
+            {
+                Title = "Cyber Nova",
+                DeveloperName = "Nova Studio",
+                Price = 299m,
+                Status = GameStatus.Draft
+            };
+
+            string json = JsonSerializer.Serialize<Game>(digital, options);
+            Assert.Contains("\"$type\":\"digital\"", json);
+
+            var restored = JsonSerializer.Deserialize<Game>(json, options);
+            var restoredDigital = Assert.IsType<DigitalGame>(restored);
+            Assert.Equal("Cyber Nova", restoredDigital.Title);
+            Assert.Equal("Nova Studio", restoredDigital.DeveloperName);
+        }
+
+        [Theory]
+        [InlineData(UserRole.Client, false, false, false)]
+        [InlineData(UserRole.Moderator, false, true, false)]
+        [InlineData(UserRole.Moderator, true, true, false)]
+        [InlineData(UserRole.Admin, false, false, false)]
+        [InlineData(UserRole.Admin, true, true, true)]
+        [InlineData(UserRole.SuperAdmin, false, false, false)]
+        [InlineData(UserRole.SuperAdmin, true, true, true)]
+        public void User_ModeratorMultiRoleAccess_WorksAsExpected(
+            UserRole role, bool isModeratorFlag, bool expectedAccess, bool expectedBadge)
+        {
+            var user = new User { Username = "test", Role = role, IsModerator = isModeratorFlag };
+
+            Assert.Equal(expectedAccess, user.HasModeratorAccess());
+            Assert.Equal(expectedBadge, user.ShowModeratorBadge);
         }
     }
 }

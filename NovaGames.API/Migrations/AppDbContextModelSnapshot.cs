@@ -148,6 +148,11 @@ namespace NovaGames.API.Migrations
                     b.Property<int?>("DeveloperId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DeveloperName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
                     b.Property<decimal>("Discount")
                         .HasColumnType("decimal(65,30)");
 
@@ -518,6 +523,9 @@ namespace NovaGames.API.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsDeveloper")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsModerator")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsMuted")

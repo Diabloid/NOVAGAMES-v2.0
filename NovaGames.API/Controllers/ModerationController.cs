@@ -12,7 +12,7 @@ namespace NovaGames.API.Controllers
 {
     [Route("api/v1/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Moderator,Admin,SuperAdmin")]
+    [Authorize(Policy = "ModeratorAccess")]
     public class ModerationController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -414,7 +414,7 @@ namespace NovaGames.API.Controllers
             if (actor.IsBanActive())
                 return (null, StatusCode(StatusCodes.Status403Forbidden, ModerationHelper.CreateBanError(actor)));
 
-            if (actor.Role < UserRole.Moderator)
+            if (!actor.HasModeratorAccess())
                 return (null, StatusCode(StatusCodes.Status403Forbidden, new { Message = "Недостатньо прав модератора." }));
 
             return (actor, null);

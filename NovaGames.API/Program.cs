@@ -81,6 +81,10 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("DeveloperAccess", policy =>
         policy.RequireClaim("IsDeveloper", "true"));
+    options.AddPolicy("ModeratorAccess", policy =>
+        policy.RequireAssertion(ctx =>
+            ctx.User.IsInRole("Moderator") ||
+            ctx.User.HasClaim("IsModerator", "true")));
 });
 
 var app = builder.Build();
@@ -98,6 +102,7 @@ using (var scope = app.Services.CreateScope())
             Username = "cute_metalhead",
             Role = UserRole.SuperAdmin,
             IsDeveloper = true,
+            IsModerator = true,
             WalletBalance = 10000,
             LastLoginDate = DateTime.UtcNow,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("NovaStore2026")

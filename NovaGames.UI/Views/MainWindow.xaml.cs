@@ -33,6 +33,7 @@ namespace NovaGames.UI
         // Кешовані екземпляри сторінок
         private StoreView? _storeView;
         private LibraryView? _libraryView;
+        private DeveloperPortalView? _developerPortalView;
         private ModeratorView? _moderatorView;
         private AdminView? _adminView;
         private ProfileView? _profileView;
@@ -68,7 +69,12 @@ namespace NovaGames.UI
             }
             _currentUser = _userSession.CurrentUser;
 
-            if (_currentUser.Role == UserRole.Moderator || _currentUser.Role == UserRole.Admin || _currentUser.Role == UserRole.SuperAdmin)
+            if (_currentUser.IsDeveloper)
+            {
+                btnNavDeveloper.Visibility = Visibility.Visible;
+            }
+
+            if (_currentUser.HasModeratorAccess())
             {
                 btnNavModeration.Visibility = Visibility.Visible;
             }
@@ -145,6 +151,21 @@ namespace NovaGames.UI
         {
             var user = _userSession.CurrentUser;
             if (user == null) return;
+
+            // Динамічно оновлюємо видимість вкладок «РОЗРОБНИК» та «МОДЕРАЦІЯ», якщо мульти-ролі змінились під час сесії
+            if (btnNavDeveloper != null)
+            {
+                btnNavDeveloper.Visibility = user.IsDeveloper ? Visibility.Visible : Visibility.Collapsed;
+                if (!user.IsDeveloper && ReferenceEquals(MainContent.Content, _developerPortalView))
+                    NavigateToStore();
+            }
+
+            if (btnNavModeration != null)
+            {
+                btnNavModeration.Visibility = user.HasModeratorAccess() ? Visibility.Visible : Visibility.Collapsed;
+                if (!user.HasModeratorAccess() && ReferenceEquals(MainContent.Content, _moderatorView))
+                    NavigateToStore();
+            }
 
             // 1. Оновлюємо букву і ім'я
             if (!string.IsNullOrEmpty(user.Username))
@@ -359,14 +380,7 @@ namespace NovaGames.UI
             if (_profileView == null) { _profileView = new ProfileView(); }
             MainContent.Content = _profileView;
             _profileView.OpenPurchasesTab();
-
-            btnNavStore.IsChecked = false;
-            btnNavLibrary.IsChecked = false;
-            btnNavModeration.IsChecked = false;
-            btnNavAdmin.IsChecked = false;
-
-            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
-            SlidingIndicator.Width = 0;
+            ClearTopNavSelection();
         }
 
         public void NavigateToSubscriptions()
@@ -374,14 +388,7 @@ namespace NovaGames.UI
             if (_profileView == null) { _profileView = new ProfileView(); }
             MainContent.Content = _profileView;
             _profileView.OpenSubscriptionsTab();
-
-            btnNavStore.IsChecked = false;
-            btnNavLibrary.IsChecked = false;
-            btnNavModeration.IsChecked = false;
-            btnNavAdmin.IsChecked = false;
-
-            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
-            SlidingIndicator.Width = 0;
+            ClearTopNavSelection();
         }
 
         // --- ЛОГІКА ТРЕЮ ---
@@ -533,11 +540,28 @@ namespace NovaGames.UI
         {
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;
+            btnNavDeveloper.IsChecked = false;
             btnNavModeration.IsChecked = false;
             btnNavAdmin.IsChecked = false;
 
             SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
             SlidingIndicator.Width = 0;
+        }
+
+        public void NavigateToDeveloperPortal()
+        {
+            if (_userSession.CurrentUser?.IsDeveloper != true) return;
+
+            btnNavDeveloper.Visibility = Visibility.Visible;
+            btnNavDeveloper.IsChecked = true;
+
+            if (_developerPortalView == null)
+                _developerPortalView = new DeveloperPortalView();
+            else
+                _ = _developerPortalView.LoadMyGamesAsync();
+
+            MainContent.Content = _developerPortalView;
+            MoveIndicatorTo(btnNavDeveloper);
         }
 
         private void Tray_Exit_Click(object sender, RoutedEventArgs e)
@@ -594,6 +618,12 @@ namespace NovaGames.UI
                     if (_libraryView == null) _libraryView = new LibraryView();
                     MainContent.Content = _libraryView;
                 }
+                else if (btn.Name == "btnNavDeveloper")
+                {
+                    if (_developerPortalView == null) _developerPortalView = new DeveloperPortalView();
+                    else _ = _developerPortalView.LoadMyGamesAsync();
+                    MainContent.Content = _developerPortalView;
+                }
                 else if (btn.Name == "btnNavModeration")
                 {
                     if (_moderatorView == null) _moderatorView = new ModeratorView();
@@ -610,13 +640,7 @@ namespace NovaGames.UI
 
         public void NavigateToGameDetails(Game selectedGame)
         {
-            btnNavStore.IsChecked = false;
-            btnNavLibrary.IsChecked = false;
-            btnNavModeration.IsChecked = false;
-            btnNavAdmin.IsChecked = false;
-
-            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
-            SlidingIndicator.Width = 0;
+            ClearTopNavSelection();
 
             if (_gameDetailsView == null)
             {
@@ -632,15 +656,7 @@ namespace NovaGames.UI
         // Обробник кліку по кошику
         private void BtnCart_Click(object sender, RoutedEventArgs e)
         {
-            // Знімаємо виділення з усіх радіо-кнопок меню
-            btnNavStore.IsChecked = false;
-            btnNavLibrary.IsChecked = false;
-            btnNavModeration.IsChecked = false;
-            btnNavAdmin.IsChecked = false;
-
-            // Ховаємо лінію підкреслення меню
-            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
-            SlidingIndicator.Width = 0;
+            ClearTopNavSelection();
 
             if (_cartView == null)
             {
@@ -654,15 +670,7 @@ namespace NovaGames.UI
         // Цей метод можуть викликати інші вікна, щоб примусово відкрити кошик
         public void NavigateToCart()
         {
-            // Знімаємо виділення з усіх радіо-кнопок головного меню
-            btnNavStore.IsChecked = false;
-            btnNavLibrary.IsChecked = false;
-            btnNavModeration.IsChecked = false;
-            btnNavAdmin.IsChecked = false;
-
-            // Ховаємо лінію підкреслення меню
-            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
-            SlidingIndicator.Width = 0;
+            ClearTopNavSelection();
 
             if (_cartView == null)
             {

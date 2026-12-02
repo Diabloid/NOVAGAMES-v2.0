@@ -200,6 +200,7 @@ namespace NovaGames.API.Data
                 entity.Property(g => g.Status)
                       .HasConversion<string>()
                       .HasMaxLength(32);
+                entity.Property(g => g.DeveloperName).HasMaxLength(120);
                 entity.Property(g => g.ModeratorFeedback).HasMaxLength(1500);
                 entity.HasOne<User>()
                       .WithMany()

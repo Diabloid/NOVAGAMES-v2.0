@@ -80,7 +80,7 @@ namespace NovaGames.UI.Models.DTOs
                 upper.Contains("ROLE") || upper.Contains("LOGIN") ||
                 upper.Contains("PASSWORD") || upper.Contains("EMAIL") ||
                 upper.Contains("AVATAR") || upper.Contains("DELIVERY") ||
-                upper.Contains("CATALOG"))
+                upper.Contains("CATALOG") || upper.Contains("STATUS"))
             {
                 return "#00ADEF";
             }
@@ -137,7 +137,9 @@ namespace NovaGames.UI.Models.DTOs
                 "GAME_REVISION_REQUESTED" => "Запит правок по грі",
                 "GAME_REJECTED" => "Відхилення гри",
                 "GAME_PUBLISH_TOGGLED" => "Зміна публікації гри",
+                "GAME_DISCOUNT_UPDATED" => "Зміна знижки на гру",
                 "USER_DEVELOPER_STATUS" => "Зміна статусу розробника",
+                "USER_MODERATOR_STATUS" => "Зміна прав модератора",
                 _ => actionType
             };
         }

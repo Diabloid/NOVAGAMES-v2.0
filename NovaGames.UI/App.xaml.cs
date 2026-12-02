@@ -104,6 +104,7 @@ namespace NovaGames.UI
                     services.AddTransient<LibraryView>();
                     services.AddTransient<AdminView>();
                     services.AddTransient<ModeratorView>();
+                    services.AddTransient<DeveloperPortalView>();
                     services.AddTransient<CartView>();
                     services.AddTransient<ProfileView>();
                     services.AddTransient<GameDetailsView>();

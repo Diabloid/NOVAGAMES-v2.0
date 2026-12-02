@@ -82,6 +82,31 @@ namespace NovaGames.UI.Services
             }
         }
 
+        public async Task<ApiActionResult> UpdateDiscountAsync(int gameId, decimal discount)
+        {
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync($"games/{gameId}/discount", new { Discount = discount });
+                string raw = await response.Content.ReadAsStringAsync();
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(raw);
+                        if (doc.RootElement.TryGetProperty("message", out var msg))
+                            return new ApiActionResult { Success = true, Message = msg.GetString() ?? "Знижку оновлено." };
+                    }
+                    catch { }
+                    return new ApiActionResult { Success = true, Message = "Знижку оновлено." };
+                }
+                return new ApiActionResult { Success = false, Message = string.IsNullOrWhiteSpace(raw) ? "Помилка зміни знижки." : raw.Trim('"') };
+            }
+            catch (Exception ex)
+            {
+                return new ApiActionResult { Success = false, Message = $"Помилка з'єднання: {ex.Message}" };
+            }
+        }
+
         public async Task<ApiActionResult> RequestRevisionAsync(int gameId, string reason)
         {
             try

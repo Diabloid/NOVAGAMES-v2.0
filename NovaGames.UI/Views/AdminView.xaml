@@ -10,6 +10,7 @@
         <conv:AvatarConverter x:Key="AvatarConverter"/>
         <conv:FirstLetterConverter x:Key="FirstLetterConverter"/>
         <conv:HexToBrushConverter x:Key="HexToBrushConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <!-- Повна темна стилізація DatePicker та Calendar під дизайн NovaGames -->
         <Style x:Key="DarkCalendarDayButtonStyle" TargetType="CalendarDayButton">
@@ -438,52 +439,237 @@
             </Setter>
         </Style>
 
+        <!-- Картка гри в «Контролі каталогу» (адмін переглядає, керує публікацією, знижкою, правками та видаленням із причиною) -->
         <DataTemplate x:Key="AdminGameItemTemplate">
-            <Grid Margin="15,10,15,15" Background="Transparent">
-                <Border Background="#252525" CornerRadius="10" BorderBrush="#333333" BorderThickness="1">
-                    <Border.Effect>
-                        <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.3"/>
-                    </Border.Effect>
-
-                    <Grid Margin="15">
+            <Border Background="#222222" CornerRadius="12" BorderBrush="#333333" BorderThickness="1" Margin="0,0,14,14" Padding="18">
+                <StackPanel>
+                    <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="225"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" CornerRadius="8" Background="#1A1A1A" Height="108" Width="230" VerticalAlignment="Top" Cursor="Hand">
-
-                            <Border CornerRadius="8">
+                        <Border Grid.Column="0" CornerRadius="8" Background="#1A1A1A" Height="102" Width="216"
+                                BorderBrush="#333333" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Border CornerRadius="7">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="{Binding ImagePath}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <ImageBrush ImageSource="{Binding DisplayCoverUrl}" Stretch="UniformToFill"
+                                                AlignmentX="Center" AlignmentY="Center"
+                                                RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Border.Background>
                             </Border>
-
                         </Border>
 
-                        <StackPanel Grid.Column="1" Margin="20,0,10,0" VerticalAlignment="Top">
-                            <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding DisplayGenres}" FontSize="13" Foreground="#00ADEF" Margin="0,8,0,0" FontWeight="SemiBold"/>
-                            <TextBlock Text="{Binding Price, StringFormat={}Базова ціна: {0:N2} ₴}" FontSize="14" Foreground="#AAAAAA" Margin="0,8,0,0"/>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Top">
+                            <Grid>
+                                <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="ExtraBold" Foreground="White"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,165,0"/>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="6" Padding="9,3"
+                                        Background="#161616"
+                                        BorderBrush="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                        BorderThickness="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7"
+                                                 Fill="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding StatusLabel}"
+                                                   Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                   FontSize="11" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
 
-                            <TextBlock Text="{Binding Discount, StringFormat={}Знижка: {0:0}%}" FontSize="14" Foreground="#FF5555" Margin="0,2,0,0"/>
-                        </StackPanel>
+                            <WrapPanel Margin="0,6,0,0">
+                                <TextBlock Text="{Binding DeveloperDisplay, StringFormat={}Розробник: {0}}" Foreground="#BBBBBB" FontSize="12" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                                <TextBlock Text="{Binding ProductTypeLabel}" Foreground="#888888" FontSize="12" Margin="0,0,14,0"/>
+                                <TextBlock Text="{Binding DisplayGenres}" Foreground="#00ADEF" FontSize="12" FontWeight="SemiBold"/>
+                            </WrapPanel>
 
-                        <StackPanel Grid.Column="2" VerticalAlignment="Bottom" HorizontalAlignment="Right" Orientation="Horizontal">
+                            <WrapPanel Margin="0,6,0,0">
+                                <TextBlock Text="{Binding Price, StringFormat={}Ціна: {0:N2} ₴}" FontSize="13" Foreground="#DDDDDD" FontWeight="SemiBold" Margin="0,0,16,0"/>
+                                <TextBlock Text="{Binding Discount, StringFormat={}Знижка: {0:0}%}" FontSize="13" Foreground="#FF7777" FontWeight="Bold"/>
+                            </WrapPanel>
 
-                            <Button Content="РЕДАГУВАТИ" Click="BtnEdit_Click" Tag="{Binding}" 
-                                    Style="{StaticResource ModernButtonStyle}" 
-                                    Width="110" Height="34" Margin="0,0,10,0"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="Деталі" Click="BtnPreviewGame_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#2E2E2E"
+                                        Margin="0,0,8,6"/>
 
-                            <Button Content="ВИДАЛИТИ" Click="BtnDelete_Click" Tag="{Binding}" 
-                                    Style="{StaticResource ModernRedButtonStyle}" 
-                                    Width="100" Height="34"/>
+                                <Button Content="Змінити знижку" Click="BtnChangeDiscount_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#2E2E2E"
+                                        Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,8,6"/>
 
+                                <Button Content="{Binding TogglePublishButtonText}" Click="BtnTogglePublish_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#00ADEF"
+                                        Visibility="{Binding CanTogglePublish, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,8,6"/>
+
+                                <Button Content="Запросити правки" Click="BtnCatalogRequestRevision_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#3A2B12"
+                                        Foreground="#FFD066"
+                                        Visibility="{Binding CanRequestRevision, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,8,6"/>
+
+                                <Button Content="Видалити з причиною" Click="BtnRemoveGameWithReason_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#FF5555"
+                                        Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,0,6"/>
+                            </WrapPanel>
                         </StackPanel>
                     </Grid>
-                </Border>
-            </Grid>
+
+                    <Border Background="#181818" BorderBrush="#333333" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,0,0"
+                            Visibility="{Binding HasFeedback, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding ModeratorFeedback, StringFormat={}Коментар / причина: {0}}"
+                                   Foreground="#CCCCCC" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- Картка заявки гри на модерації (вкладка ЗАЯВКИ) -->
+        <DataTemplate x:Key="AdminSubmissionCardTemplate">
+            <Border Background="#222222" CornerRadius="12" BorderBrush="#333333" BorderThickness="1" Margin="0,0,14,16" Padding="20">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="225"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" CornerRadius="8" Background="#1A1A1A" Height="102" Width="216"
+                                BorderBrush="#333333" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Border CornerRadius="7">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding DisplayCoverUrl}" Stretch="UniformToFill"
+                                                AlignmentX="Center" AlignmentY="Center"
+                                                RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border.Background>
+                            </Border>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                            <Grid>
+                                <TextBlock Text="{Binding Title}" Foreground="White" FontSize="20" FontWeight="ExtraBold"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,160,0"/>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="6" Padding="9,4"
+                                        Background="#161616"
+                                        BorderBrush="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                        BorderThickness="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7"
+                                                 Fill="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding StatusLabel}"
+                                                   Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                   FontSize="11" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <WrapPanel Margin="0,6,0,0">
+                                <TextBlock Text="{Binding DeveloperDisplay, StringFormat={}Розробник: {0}}" Foreground="#CCCCCC" FontSize="12" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                                <TextBlock Text="{Binding ProductTypeLabel}" Foreground="#888888" FontSize="12" Margin="0,0,14,0"/>
+                                <TextBlock Text="{Binding DisplayGenres}" Foreground="#00ADEF" FontSize="12" FontWeight="SemiBold"/>
+                            </WrapPanel>
+
+                            <WrapPanel Margin="0,6,0,0">
+                                <TextBlock Text="{Binding Price, StringFormat={}Ціна: {0:N2} ₴}" Foreground="White" FontSize="13" FontWeight="Bold" Margin="0,0,16,0"/>
+                                <TextBlock Text="{Binding ZipStatusText}" Foreground="#AAAAAA" FontSize="12" VerticalAlignment="Center"/>
+                            </WrapPanel>
+
+                            <Border Background="#181818" CornerRadius="8" BorderBrush="#2D2D2D" BorderThickness="1" Padding="12,8" Margin="0,10,0,0">
+                                <TextBlock Text="{Binding Description}" Foreground="#D8D8D8" FontSize="12" TextWrapping="Wrap" MaxHeight="90"/>
+                            </Border>
+
+                            <Border Background="#2B1E12" BorderBrush="#FFB900" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,0,0"
+                                    Visibility="{Binding HasFeedback, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding ModeratorFeedback, StringFormat={}Попередній коментар адміна: {0}}"
+                                           Foreground="#FFD98A" FontSize="12" TextWrapping="Wrap"/>
+                            </Border>
+
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="Деталі" Click="BtnPreviewGame_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#2E2E2E"
+                                        Margin="0,0,10,6"/>
+
+                                <Button Content="Схвалити й опублікувати" Click="BtnApproveSubmission_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#00D26A"
+                                        Visibility="{Binding CanApproveSubmission, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,0,10,6"/>
+
+                                <Button Content="Повернути на правки" Click="BtnSubmissionRevision_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#D97706"
+                                        Margin="0,0,10,6"/>
+
+                                <Button Content="Відхилити" Click="BtnRejectSubmission_Click" Tag="{Binding}"
+                                        Style="{StaticResource AdminPillBtnStyle}" Background="#FF5555"
+                                        Margin="0,0,0,6"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- Картка заявки на статус розробника (вкладка ЗАЯВКИ) -->
+        <DataTemplate x:Key="AdminDevAppCardTemplate">
+            <Border Background="#222222" CornerRadius="12" BorderBrush="#333333" BorderThickness="1" Margin="0,0,14,16" Padding="20">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StudioName}" Foreground="White" FontSize="19" FontWeight="ExtraBold"/>
+                            <TextBlock Text="{Binding Username, StringFormat={} • @{0}}" Foreground="#00ADEF" FontSize="13" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <TextBlock Text="{Binding CreatedAtLocal, StringFormat={} • {0:dd.MM.yyyy HH:mm}}" Foreground="#777777" FontSize="12"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </StackPanel>
+
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="6" Padding="9,4"
+                                Background="#161616"
+                                BorderBrush="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7"
+                                         Fill="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                         VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding StatusLabel}"
+                                           Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                           FontSize="11" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <WrapPanel Margin="0,0,0,10">
+                        <TextBlock Text="{Binding ContactInfo, StringFormat={}Контакт: {0}}" Foreground="#CCCCCC" FontSize="12" Margin="0,0,20,4"/>
+                        <TextBlock Text="{Binding PortfolioUrl, StringFormat={}Портфоліо: {0}}" Foreground="#00ADEF" FontSize="12"
+                                   Visibility="{Binding HasPortfolio, Converter={StaticResource BoolToVis}}" Margin="0,0,20,4"/>
+                        <TextBlock Text="{Binding SampleGameInfo, StringFormat={}Проєкт / демо: {0}}" Foreground="#BBBBBB" FontSize="12"
+                                   Visibility="{Binding HasSampleGame, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4"/>
+                    </WrapPanel>
+
+                    <Border Background="#181818" CornerRadius="8" BorderBrush="#2D2D2D" BorderThickness="1" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="ПРО СЕБЕ ТА ПЛАНИ ПУБЛІКАЦІЙ" Foreground="#777777" FontSize="10" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding Pitch}" Foreground="#E0E0E0" FontSize="13" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#2B1616" BorderBrush="#FF5555" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10"
+                            Visibility="{Binding HasAdminComment, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding AdminComment, StringFormat={}Причина відхилення: {0}}"
+                                   Foreground="#FF9999" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <WrapPanel Visibility="{Binding IsPending, Converter={StaticResource BoolToVis}}">
+                        <Button Content="Схвалити і видати статус розробника" Click="BtnApproveDevApp_Click" Tag="{Binding}"
+                                Style="{StaticResource AdminPillBtnStyle}" Background="#00D26A" Margin="0,0,10,0"/>
+                        <Button Content="Відхилити" Click="BtnRejectDevApp_Click" Tag="{Binding}"
+                                Style="{StaticResource AdminPillBtnStyle}" Background="#FF5555"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
         </DataTemplate>
 
         <Style x:Key="AdminTabStyle" TargetType="RadioButton">
@@ -560,7 +746,19 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" Margin="20,0,10,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Username}" FontSize="20" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Username}" FontSize="20" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                                <Border CornerRadius="5" Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center"
+                                        Background="#132A22" BorderBrush="#00D26A" BorderThickness="1"
+                                        Visibility="{Binding IsDeveloper, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="РОЗРОБНИК" Foreground="#00D26A" FontSize="10" FontWeight="ExtraBold"/>
+                                </Border>
+                                <Border CornerRadius="5" Padding="7,2" Margin="6,0,0,0" VerticalAlignment="Center"
+                                        Background="#13232E" BorderBrush="#00ADEF" BorderThickness="1"
+                                        Visibility="{Binding ShowModeratorBadge, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="МОДЕРАТОР" Foreground="#00ADEF" FontSize="10" FontWeight="ExtraBold"/>
+                                </Border>
+                            </StackPanel>
                             <TextBlock x:Name="txtRole" Text="{Binding Role}" FontSize="13" FontWeight="SemiBold" Foreground="#AAAAAA" Margin="0,4,0,0"/>
                         </StackPanel>
 
@@ -632,6 +830,7 @@
 
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="rbTabGames" Content="КАТАЛОГ ІГОР" Style="{StaticResource AdminTabStyle}" IsChecked="True" Checked="Tab_Checked"/>
+                    <RadioButton x:Name="rbTabRequests" Content="ЗАЯВКИ" Style="{StaticResource AdminTabStyle}" Checked="Tab_Checked"/>
                     <RadioButton x:Name="rbTabUsers" Content="КОРИСТУВАЧІ" Style="{StaticResource AdminTabStyle}" Checked="Tab_Checked"/>
                     <RadioButton x:Name="rbTabAuditLogs" Content="АУДИТ ЛОГІВ" Style="{StaticResource AdminTabStyle}" Checked="Tab_Checked"/>
                 </StackPanel>
@@ -648,258 +847,27 @@
             </Grid>
         </Border>
 
-        <Grid x:Name="GamesContainer" Grid.Row="1" Visibility="Visible">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="400"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <!-- ВКЛАДКА 1: КОНТРОЛЬ КАТАЛОГУ (без створення/редагування адміном) -->
+        <Grid x:Name="GamesContainer" Grid.Row="1" Visibility="Visible" Margin="25,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <Border Grid.Column="0" Background="#1A1A1A" BorderBrush="#333333" BorderThickness="0,0,1,0" CornerRadius="0,0,0,10">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="25">
-                    <StackPanel>
-                        <TextBlock x:Name="txtFormTitle" Text="ДОДАТИ НОВУ ГРУ" Foreground="#00ADEF" FontWeight="Bold" FontSize="18" Margin="0,0,0,25" HorizontalAlignment="Center"/>
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="КОНТРОЛЬ КАТАЛОГУ" Foreground="White" FontSize="24" FontWeight="Bold"/>
+                    <TextBlock x:Name="txtAdminCatalogCount" Text="(0)" Foreground="#00ADEF" FontSize="19" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="10,2,0,0"/>
+                </StackPanel>
 
-                        <TextBlock Text="НАЗВА ГРИ *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <TextBox x:Name="txtTitle" Height="40" Margin="0,0,0,15"/>
-
-                        <TextBlock Text="БАЗОВА ЦІНА (₴) *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <TextBox x:Name="txtPrice" Height="40" Margin="0,0,0,15"/>
-
-                        <TextBlock Text="ЗНИЖКА (%)" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <TextBox x:Name="txtDiscount" Text="0" Height="40" Margin="0,0,0,15"/>
-
-                        <TextBlock Text="ЖАНРИ (ЧЕРЕЗ КОМУ)" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <TextBox x:Name="txtGenres" Height="40" Margin="0,0,0,15"/>
-
-                        <TextBlock Text="ТИП ГРИ *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <ComboBox x:Name="comboGameType" Height="40" Margin="0,0,0,15" Style="{StaticResource ModernComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}">
-                            <ComboBoxItem Content="Цифрова (Ключ/Завантаження)" Tag="Digital" IsSelected="True"/>
-                            <ComboBoxItem Content="Фізична (Диск/Коробка)" Tag="Physical"/>
-                            <ComboBoxItem Content="Підписка (Сервіс)" Tag="Subscription"/>
-                        </ComboBox>
-
-                        <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ElementName=comboGameType, Path=SelectedItem.Tag}" Value="Digital">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
-
-                            <TextBlock Text="РОЗМІР ЗАВАНТАЖЕННЯ (GB) *" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                            <TextBox x:Name="txtDownloadSize" Height="40" Margin="0,0,0,15"/>
-
-                            <TextBlock Text="АРХІВ ГРИ (.ZIP) *" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                            <Grid Margin="0,0,0,20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="90"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBox x:Name="txtGameZipUrl" Grid.Column="0" Height="40" IsReadOnly="True" Margin="0,0,15,0" ToolTip="Шлях до файлу .zip"/>
-
-                                <Button Grid.Column="1" Content="ОГЛЯД..." Height="40" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnBrowseZip_Click" Margin="0,0,10,0"/>
-                            </Grid>
-
-                            <TextBlock Text="СИСТЕМНІ ВИМОГИ" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                            <Border Background="#252525" CornerRadius="8" BorderBrush="#333333" BorderThickness="1" Padding="15" Margin="0,0,0,20">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="МІНІМАЛЬНІ" Foreground="#00ADEF" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-
-                                        <TextBlock Text="ОС" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtMinOS" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="ПРОЦЕСОР" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtMinProcessor" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="ОПЕРАТИВНА ПАМ'ЯТЬ" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtMinMemory" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: 8 GB RAM"/>
-
-                                        <TextBlock Text="ВІДЕОКАРТА" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtMinGraphics" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="МІСЦЕ НА ДИСКУ" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtMinStorage" Height="30" Margin="0,0,0,5" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: 50 GB"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="РЕКОМЕНДОВАНІ" Foreground="#00ADEF" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-
-                                        <TextBlock Text="ОС" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtRecOS" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="ПРОЦЕСОР" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtRecProcessor" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="ОПЕРАТИВНА ПАМ'ЯТЬ" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtRecMemory" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="ВІДЕОКАРТА" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtRecGraphics" Height="30" Margin="0,0,0,10" Style="{StaticResource ModernInputStyle}"/>
-
-                                        <TextBlock Text="МІСЦЕ НА ДИСКУ" Foreground="#888888" FontSize="10" FontWeight="Bold" Margin="5,0,0,2"/>
-                                        <TextBox x:Name="txtRecStorage" Height="30" Margin="0,0,0,5" Style="{StaticResource ModernInputStyle}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </StackPanel>
-
-                        <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ElementName=comboGameType, Path=SelectedItem.Tag}" Value="Physical">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
-
-                            <TextBlock Text="ВАГА ДЛЯ ДОСТАВКИ (КГ)" Foreground="#FFB900" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                            <TextBox x:Name="txtShippingWeight" Height="40" Margin="0,0,0,15"/>
-
-                            <TextBlock Text="КІЛЬКІСТЬ НА СКЛАДІ (ШТ)" Foreground="#FFB900" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                            <TextBox x:Name="txtStockQuantity" Height="40" Margin="0,0,0,15"/>
-                        </StackPanel>
-
-                        <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding ElementName=comboGameType, Path=SelectedItem.Tag}" Value="Subscription">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
-
-                            <TextBlock Text="ТРИВАЛІСТЬ (МІСЯЦІВ) *" Foreground="#00D26A" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                            <TextBox x:Name="txtDurationMonths" Height="40" Margin="0,0,0,15"/>
-
-                            <CheckBox x:Name="chkAutoRenew" Content="АВТОМАТИЧНЕ ПОДОВЖЕННЯ" 
-                                  Style="{StaticResource NovaCheckBoxStyle}"
-                                  Foreground="White" FontWeight="Bold" FontSize="12" Margin="5,0,0,10"/>
-
-                            <CheckBox x:Name="chkIncludesAllDigitalGames" Content="ВКЛЮЧАЄ ВСІ ЦИФРОВІ ІГРИ КАТАЛОГУ" 
-                                  Style="{StaticResource NovaCheckBoxStyle}" IsChecked="True"
-                                  Foreground="White" FontWeight="Bold" FontSize="12" Margin="5,0,0,15"/>
-                        </StackPanel>
-
-                        <TextBlock Text="ОПИС (MARKDOWN) *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <TextBox x:Name="txtDescription" Height="150" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,0,0,15" VerticalContentAlignment="Top" Padding="12,12,10,12"/>
-
-                        <TextBlock Text="ОБКЛАДИНКА (ЛОКАЛЬНИЙ ФАЙЛ) *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="90"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="txtCoverPath" Height="40" IsReadOnly="True" Margin="0,0,15,0" ToolTip="Шлях до файлу на вашому ПК"/>
-                            <Button Grid.Column="1" Content="ОГЛЯД..." Height="40" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnBrowseCover_Click" Margin="0,0,10,0"/>
-                        </Grid>
-
-                        <Border x:Name="borderCoverPreview" Height="180" Background="#1A1A1A" CornerRadius="8" Margin="0,0,0,15" Visibility="Collapsed" BorderBrush="#333333" BorderThickness="1" ClipToBounds="True">
-                            <Image x:Name="imgCoverPreview" Stretch="UniformToFill"/>
-                        </Border>
-
-                        <TextBlock Text="ІКОНКА (ЛОКАЛЬНИЙ ФАЙЛ) *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="90"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="txtIconPath" Height="40" IsReadOnly="True" Margin="0,0,15,0" ToolTip="Шлях до файлу іконки на вашому ПК"/>
-                            <Button Grid.Column="1" Content="ОГЛЯД..." Height="40" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnBrowseIcon_Click" Margin="0,0,10,0"/>
-                        </Grid>
-
-                        <Border x:Name="borderIconPreview" Width="100" Height="100" HorizontalAlignment="Left" Background="#1A1A1A" CornerRadius="8" Margin="0,0,0,15" Visibility="Collapsed" BorderBrush="#333333" BorderThickness="1" ClipToBounds="True">
-                            <Image x:Name="imgIconPreview" Stretch="UniformToFill"/>
-                        </Border>
-
-                        <TextBlock Text="СКРІНШОТИ (МАКС 15)" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="90"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="txtScreenshotsPath" Height="40" IsReadOnly="True" Margin="0,0,15,0" ToolTip="Вибрані файли"/>
-                            <Button Grid.Column="1" Content="ВИБРАТИ" Height="40" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnBrowseScreenshots_Click" Margin="0,0,10,0"/>
-                        </Grid>
-
-                        <TextBlock x:Name="txtSelectedScreenshotsCount" Text="Вибрано: 0" Foreground="#00ADEF" FontSize="12" FontWeight="SemiBold" Margin="5,-10,0,15"/>
-
-                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,15" PreviewMouseWheel="ScreenshotsScroll_PreviewMouseWheel">
-                            <ItemsControl x:Name="listScreenshotsPreview">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Width="140" Height="80" Margin="0,0,10,0" CornerRadius="5" BorderThickness="1" BorderBrush="#333333" ClipToBounds="True">
-                                            <Image Source="{Binding}" Stretch="UniformToFill"/>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-
-                        <CheckBox x:Name="chkIsPublished" Content="ОПУБЛІКОВАНА (ВИДИМА В МАГАЗИНІ)" 
-                                  Style="{StaticResource NovaCheckBoxStyle}"
-                                  Foreground="White" FontWeight="Bold" FontSize="12" Margin="5,0,0,15" IsChecked="True"/>
-
-                        <Button x:Name="btnSubmitGame" Content="ДОДАТИ ГРУ" Height="45" Style="{StaticResource ModernButtonStyle}" Click="BtnSubmitGame_Click" Margin="0,15,0,10"/>
-
-                        <Button x:Name="btnCancelEdit" Content="СКАСУВАТИ РЕДАГУВАННЯ" 
-                            Height="40" Style="{StaticResource ModernGrayButtonStyle}" 
-                            Click="BtnCancelEdit_Click" Visibility="Collapsed"/>
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
-
-            <Grid Grid.Column="1" Margin="20">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0" Margin="0,0,0,15">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="300"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Grid.Column="0" Text="Управління каталогом" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
-
-                    <Grid Grid.Column="2">
-                        <TextBox x:Name="txtSearchGames" 
-                                 Height="35" Style="{StaticResource ModernInputStyle}"
-                                 TextChanged="TxtSearchGames_TextChanged"
-                                 Padding="35,0,10,0"
-                                 ToolTip="Введіть назву гри для пошуку..."/>
-
-                        <TextBlock Text="🔍" Foreground="#888888" FontSize="14" 
-                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0"
-                                   IsHitTestVisible="False"/>
-
-                        <TextBlock Text="Пошук гри..." Foreground="#555555" FontSize="14" 
-                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="35,0,0,0"
-                                   IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Grid Width="240" Margin="0,0,10,0">
+                        <TextBox x:Name="txtSearchGames" Height="36" Style="{StaticResource ModernInputStyle}"
+                                 TextChanged="TxtSearchGames_TextChanged" Padding="12,0"
+                                 ToolTip="Пошук за назвою або розробником"/>
+                        <TextBlock Text="Пошук у каталозі..." Foreground="#666666" FontSize="12"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -912,25 +880,125 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
-                </Grid>
 
-                <ListBox x:Name="listAdminGames" Grid.Row="1" Background="Transparent" BorderThickness="0" 
-                         ScrollViewer.CanContentScroll="False" ItemTemplate="{StaticResource AdminGameItemTemplate}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <ContentPresenter/>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                </ListBox>
+                    <ComboBox x:Name="comboCatalogStatusFilter" Width="195" Height="36" Margin="0,0,10,0"
+                              Style="{StaticResource ModernComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
+                              SelectionChanged="ComboCatalogStatusFilter_SelectionChanged">
+                        <ComboBoxItem Content="Усі продукти" Tag="All" IsSelected="True"/>
+                        <ComboBoxItem Content="Опубліковані" Tag="Published"/>
+                        <ComboBoxItem Content="Приховані" Tag="Hidden"/>
+                        <ComboBoxItem Content="Потребує правок" Tag="NeedsRevision"/>
+                        <ComboBoxItem Content="Видалені адміном" Tag="Removed"/>
+                    </ComboBox>
+
+                    <Button Content="↻ Оновити" Height="36" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnRefreshCatalog_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <TextBlock x:Name="txtCatalogEmpty" Text="У каталозі поки немає продуктів за обраним фільтром."
+                           Foreground="#777777" FontSize="14" HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="Collapsed"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="listAdminGames" ItemTemplate="{StaticResource AdminGameItemTemplate}"/>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- ВКЛАДКА 2: ЗАЯВКИ (МОДЕРАЦІЯ ІГОР ТА ЗАЯВКИ НА СТАТУС РОЗРОБНИКА) -->
+        <Grid x:Name="RequestsContainer" Grid.Row="1" Visibility="Collapsed" Margin="25,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="rbSubTabGameSubmissions" Content="ІГРИ НА МОДЕРАЦІЇ" GroupName="AdminRequestsSubTab"
+                                 IsChecked="True" Checked="RequestSubTab_Checked" Margin="0,0,10,0" Cursor="Hand">
+                        <RadioButton.Template>
+                            <ControlTemplate TargetType="RadioButton">
+                                <Border x:Name="bd" Background="#252525" CornerRadius="16" Padding="16,9">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#00ADEF"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="False">
+                                        <Setter Property="Foreground" Value="#BBBBBB"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </RadioButton.Template>
+                        <RadioButton.FontWeight>Bold</RadioButton.FontWeight>
+                        <RadioButton.FontSize>12</RadioButton.FontSize>
+                    </RadioButton>
+
+                    <RadioButton x:Name="rbSubTabDevApps" Content="ЗАЯВКИ НА РОЗРОБНИКА" GroupName="AdminRequestsSubTab"
+                                 Checked="RequestSubTab_Checked" Cursor="Hand">
+                        <RadioButton.Template>
+                            <ControlTemplate TargetType="RadioButton">
+                                <Border x:Name="bd" Background="#252525" CornerRadius="16" Padding="16,9">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#00ADEF"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="False">
+                                        <Setter Property="Foreground" Value="#BBBBBB"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </RadioButton.Template>
+                        <RadioButton.FontWeight>Bold</RadioButton.FontWeight>
+                        <RadioButton.FontSize>12</RadioButton.FontSize>
+                    </RadioButton>
+
+                    <TextBlock x:Name="txtRequestsCount" Text="(0)" Foreground="#00ADEF" FontSize="18" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="14,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ComboBox x:Name="comboSubmissionStatusFilter" Width="195" Height="36" Margin="0,0,10,0"
+                              Style="{StaticResource ModernComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
+                              SelectionChanged="ComboRequestsFilter_SelectionChanged">
+                        <ComboBoxItem Content="Очікують перевірки" Tag="PendingReview" IsSelected="True"/>
+                        <ComboBoxItem Content="Потребує правок" Tag="NeedsRevision"/>
+                        <ComboBoxItem Content="Відхилені" Tag="Rejected"/>
+                        <ComboBoxItem Content="Усі" Tag="All"/>
+                    </ComboBox>
+
+                    <ComboBox x:Name="comboDevAppStatusFilter" Width="195" Height="36" Margin="0,0,10,0" Visibility="Collapsed"
+                              Style="{StaticResource ModernComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
+                              SelectionChanged="ComboRequestsFilter_SelectionChanged">
+                        <ComboBoxItem Content="На розгляді" Tag="Pending" IsSelected="True"/>
+                        <ComboBoxItem Content="Схвалені" Tag="Approved"/>
+                        <ComboBoxItem Content="Відхилені" Tag="Rejected"/>
+                        <ComboBoxItem Content="Усі" Tag="All"/>
+                    </ComboBox>
+
+                    <Button Content="↻ Оновити" Height="36" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnRefreshRequests_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <TextBlock x:Name="txtRequestsLoading" Text="Завантаження черги заявок..." Foreground="#888888" FontSize="14"
+                           HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="Collapsed"/>
+                <TextBlock x:Name="txtRequestsEmpty" Text="Черга заявок порожня." Foreground="#777777" FontSize="14"
+                           HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="Collapsed"/>
+
+                <ScrollViewer x:Name="scrollGameSubmissions" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="listGameSubmissions" ItemTemplate="{StaticResource AdminSubmissionCardTemplate}"/>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="scrollDevApps" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                    <ItemsControl x:Name="listDevApps" ItemTemplate="{StaticResource AdminDevAppCardTemplate}"/>
+                </ScrollViewer>
             </Grid>
         </Grid>
         <Grid x:Name="UsersContainer" Grid.Row="1" Visibility="Collapsed">
@@ -947,11 +1015,39 @@
                         <TextBlock Text="КЕРУВАННЯ АКАУНТОМ" Foreground="#00ADEF" FontWeight="Bold" FontSize="18" Margin="0,0,0,25" HorizontalAlignment="Center"/>
 
                         <TextBlock x:Name="txtSelectedUsername" Text="Username" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="txtSelectedUserRole" Text="Role" Foreground="#AAAAAA" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,5,0,30"/>
+                        <TextBlock x:Name="txtSelectedUserRole" Text="Role" Foreground="#AAAAAA" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,5,0,10"/>
 
-                        <Button x:Name="btnMakeAdmin" Content="ДАТИ ПРАВА АДМІНА" Height="45" Style="{StaticResource ModernButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,15"/>
-                        <Button x:Name="btnMakeModerator" Content="ДАТИ ПРАВА МОДЕРАТОРА" Height="45" Style="{StaticResource ModernButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,15"/>
-                        <Button x:Name="btnRemovePrivileges" Content="ЗАБРАТИ ПРАВА (В КЛІЄНТИ)" Height="45" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,15"/>
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,20">
+                            <Border x:Name="borderSelectedUserDevBadge" CornerRadius="6" Padding="10,4"
+                                    Background="#181818" BorderBrush="#333333" BorderThickness="1" Margin="3">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="dotSelectedUserDev" Width="7" Height="7" Fill="#777777" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock x:Name="txtSelectedUserDevStatus" Text="Розробник: Ні" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="borderSelectedUserModBadge" CornerRadius="6" Padding="10,4"
+                                    Background="#181818" BorderBrush="#333333" BorderThickness="1" Margin="3" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="dotSelectedUserMod" Width="7" Height="7" Fill="#777777" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock x:Name="txtSelectedUserModStatus" Text="Модератор: Ні" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+
+                        <Button x:Name="btnMakeAdmin" Content="ДАТИ ПРАВА АДМІНА" Height="42" Style="{StaticResource ModernButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,12"/>
+                        <Button x:Name="btnMakeModerator" Content="ДАТИ ПРАВА МОДЕРАТОРА" Height="42" Style="{StaticResource ModernButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,12"/>
+                        <Button x:Name="btnRemovePrivileges" Content="ЗАБРАТИ ПРАВА (В КЛІЄНТИ)" Height="42" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,16"/>
+
+                        <Separator Background="#2E2E2E" Margin="0,0,0,16"/>
+
+                        <Button x:Name="btnToggleDeveloper" Content="НАДАТИ СТАТУС РОЗРОБНИКА" Height="42"
+                                Style="{StaticResource AdminPillBtnStyle}" Background="#00D26A"
+                                Click="BtnToggleDeveloper_Click" Margin="0,0,0,10"/>
+
+                        <Button x:Name="btnToggleModerator" Content="НАДАТИ ПРАВА МОДЕРАТОРА" Height="42"
+                                Style="{StaticResource AdminPillBtnStyle}" Background="#00ADEF"
+                                Click="BtnToggleModerator_Click" Visibility="Collapsed"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -962,31 +1058,26 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,15">
+                <Grid Grid.Row="0" Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="175"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="Управління користувачами" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
-
-                    <!-- ПОЛЕ ПОШУКУ КОРИСТУВАЧІВ З ПЛЕЙСХОЛДЕРОМ ТА ІКОНКОЮ -->
-                    <Grid Grid.Column="2">
-                        <TextBox x:Name="txtSearchUsers" 
-                                 Height="35" Style="{StaticResource ModernInputStyle}"
+                    <Grid Grid.Column="0" Margin="0,0,12,0">
+                        <TextBox x:Name="txtSearchUsers"
+                                 Height="36" Style="{StaticResource ModernInputStyle}"
                                  TextChanged="TxtSearchUsers_TextChanged"
-                                 Padding="35,0,10,0"
-                                 ToolTip="Введіть ім'я користувача для пошуку..."/>
+                                 Padding="34,0,10,0"
+                                 ToolTip="Введіть нікнейм, пошту або роль для пошуку..."/>
 
-                        <!-- Іконка лупи -->
-                        <TextBlock Text="🔍" Foreground="#888888" FontSize="14" 
+                        <TextBlock Text="🔍" Foreground="#888888" FontSize="14"
                                    VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0"
                                    IsHitTestVisible="False"/>
 
-                        <!-- Текст-підказка -->
-                        <TextBlock Text="Пошук користувача..." Foreground="#555555" FontSize="14" 
-                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="35,0,0,0"
+                        <TextBlock Text="Пошук користувача за ніком або поштою..." Foreground="#555555" FontSize="13"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="34,0,0,0"
                                    IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -1000,6 +1091,19 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
+
+                    <ComboBox x:Name="comboAdminUserRoleFilter" Grid.Column="1" Height="36" Margin="0,0,10,0"
+                              Style="{StaticResource ModernComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
+                              SelectionChanged="ComboAdminUserRoleFilter_SelectionChanged">
+                        <ComboBoxItem Content="Усі користувачі" Tag="All" IsSelected="True"/>
+                        <ComboBoxItem Content="Клієнти" Tag="Client"/>
+                        <ComboBoxItem Content="Модератори" Tag="Moderator"/>
+                        <ComboBoxItem Content="Адміністратори" Tag="Admin"/>
+                        <ComboBoxItem Content="Розробники" Tag="Developer"/>
+                    </ComboBox>
+
+                    <Button Grid.Column="2" Content="↻ Оновити" Height="36" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnRefreshUsers_Click"/>
                 </Grid>
 
                 <ListBox x:Name="listAdminUsers" Grid.Row="1" Background="Transparent" BorderThickness="0" 

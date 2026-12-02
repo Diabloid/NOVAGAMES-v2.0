@@ -12,6 +12,7 @@ namespace NovaGames.Core.Entities
         public string PasswordHash { get; set; } = string.Empty;
         public UserRole Role { get; set; } = UserRole.Client;
         public bool IsDeveloper { get; set; } = false;
+        public bool IsModerator { get; set; } = false;
         public string? DeveloperStudioName { get; set; }
         public decimal WalletBalance { get; set; } = 0.0m;
         public DateTime LastLoginDate { get; set; } = DateTime.UtcNow;
@@ -53,6 +54,12 @@ namespace NovaGames.Core.Entities
         [NotMapped]
         [JsonIgnore]
         public bool IsCurrentlyMuted => IsMuteActive();
+
+        [NotMapped]
+        [JsonIgnore]
+        public bool ShowModeratorBadge => IsModerator && Role != UserRole.Moderator;
+
+        public bool HasModeratorAccess() => Role == UserRole.Moderator || IsModerator;
 
         public bool IsBanActive(DateTime? utcNow = null)
         {

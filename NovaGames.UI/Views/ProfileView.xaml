@@ -198,6 +198,56 @@
                                     <TextBlock x:Name="txtDeliveryStatus" Text="" Foreground="#00D26A" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="15,0,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
 
+                                <Separator Background="#333333" Margin="0,0,0,28"/>
+
+                                <!-- Партнерська програма: заявка на статус розробника -->
+                                <TextBlock Text="ПАРТНЕРСЬКА ПРОГРАМА NOVAGAMES" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,14"/>
+
+                                <Border Background="#181818" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="10"
+                                        Padding="18" MaxWidth="540" HorizontalAlignment="Left" Margin="0,0,0,30">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Ellipse x:Name="dotDevStatus" Width="8" Height="8" Fill="#888888" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="txtDevStatusHeader" Text="СТАТУС РОЗРОБНИКА" Foreground="White" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <TextBlock x:Name="txtDevStatusDesc"
+                                                   Text="Отримайте доступ до Порталу розробника, щоб подавати власні ігри на модерацію та публікувати їх у магазині NovaGames."
+                                                   Foreground="#999999" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                        <Border x:Name="borderDevAdminReason" Background="#2B1616" BorderBrush="#FF5555" BorderThickness="1"
+                                                CornerRadius="8" Padding="12,8" Margin="0,0,0,12" Visibility="Collapsed">
+                                            <TextBlock x:Name="txtDevAdminReason" Text="" Foreground="#FF9999" FontSize="12" TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Button x:Name="btnApplyDeveloper" Content="СТАТИ РОЗРОБНИКОМ" Width="210" Height="38"
+                                                    Style="{StaticResource ModernButtonStyle}" Click="BtnApplyDeveloper_Click" Margin="0,0,10,6"/>
+
+                                            <Button x:Name="btnOpenDevPortal" Content="ПОРТАЛ РОЗРОБНИКА" Width="210" Height="38"
+                                                    Style="{StaticResource ModernButtonStyle}" Click="BtnOpenDevPortal_Click"
+                                                    Visibility="Collapsed" Margin="0,0,10,6"/>
+
+                                            <Button x:Name="btnRefreshDevStatus" Content="↻ Перевірити статус" Height="38"
+                                                    Background="#252525" Foreground="White" FontWeight="Bold" FontSize="12" Cursor="Hand"
+                                                    Click="BtnRefreshDevStatus_Click" Visibility="Collapsed" Margin="0,0,0,6">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="16" Padding="14,8">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
                                 <Separator Background="#333333" Margin="0,0,0,30"/>
 
                                 <Button Content="ВИЙТИ З АКАУНТА" Width="200" Height="45" Style="{StaticResource ModernRedButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,50" Click="BtnLogout_Click"/>

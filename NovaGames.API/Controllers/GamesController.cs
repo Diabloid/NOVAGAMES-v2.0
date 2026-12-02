@@ -100,6 +100,33 @@ namespace NovaGames.API.Controllers
             });
         }
 
+        // Зміна знижки адміністратором (0–99%)
+        [HttpPost("{id}/discount")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> UpdateDiscount(int id, [FromBody] UpdateDiscountDto dto)
+        {
+            if (dto.Discount < 0 || dto.Discount > 99)
+                return BadRequest("Знижка має бути в межах від 0% до 99%.");
+
+            var game = await _context.Products.FindAsync(id);
+            if (game == null) return NotFound("Гру не знайдено.");
+
+            decimal oldDiscount = game.Discount;
+            game.Discount = Math.Round(dto.Discount, 2);
+            await _context.SaveChangesAsync();
+
+            int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            await _auditLog.LogActionAsync(adminId, "GAME_DISCOUNT_UPDATED",
+                $"Адмін змінив знижку для '{game.Title}' (ID:{id}) з {oldDiscount:0}% на {game.Discount:0}%.");
+
+            return Ok(new
+            {
+                Discount = game.Discount,
+                FinalPrice = game.FinalPrice,
+                Message = $"Знижку для «{game.Title}» встановлено на {game.Discount:0}% (нова ціна: {game.FinalPrice:N2} ₴)."
+            });
+        }
+
         // Запит правок у розробника для гри з каталогу
         [HttpPost("{id}/request-revision")]
         [Authorize(Roles = "Admin,SuperAdmin")]

@@ -207,7 +207,8 @@ namespace NovaGames.API.Controllers
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
                 new Claim(ClaimTypes.Role, user.Role.ToString()),
-                new Claim("IsDeveloper", user.IsDeveloper ? "true" : "false")
+                new Claim("IsDeveloper", user.IsDeveloper ? "true" : "false"),
+                new Claim("IsModerator", user.HasModeratorAccess() ? "true" : "false")
             };
 
             var token = new JwtSecurityToken(

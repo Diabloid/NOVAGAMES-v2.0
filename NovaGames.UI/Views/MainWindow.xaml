@@ -209,6 +209,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton x:Name="btnNavStore" Content="МАГАЗИН" Style="{StaticResource HeaderMenuButtonStyle}" Checked="NavMenu_Checked"/>
                                 <RadioButton x:Name="btnNavLibrary" Content="БІБЛІОТЕКА" Style="{StaticResource HeaderMenuButtonStyle}" Checked="NavMenu_Checked"/>
+                                <RadioButton x:Name="btnNavDeveloper" Content="РОЗРОБНИК" Style="{StaticResource HeaderMenuButtonStyle}" Checked="NavMenu_Checked" Visibility="Collapsed"/>
                                 <RadioButton x:Name="btnNavModeration" Content="МОДЕРАЦІЯ" Style="{StaticResource HeaderMenuButtonStyle}" Checked="NavMenu_Checked" Visibility="Collapsed"/>
                                 <RadioButton x:Name="btnNavAdmin" Content="АДМІН ПАНЕЛЬ" Style="{StaticResource HeaderMenuButtonStyle}" Checked="NavMenu_Checked" Visibility="Collapsed"/>
                             </StackPanel>

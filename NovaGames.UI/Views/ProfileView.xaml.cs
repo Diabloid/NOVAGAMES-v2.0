@@ -19,6 +19,8 @@ namespace NovaGames.UI.Views
     {
         private readonly UserSession _userSession;
         private readonly UserApiService _userService;
+        private readonly DeveloperApiService _developerService;
+        private readonly AuthApiService _authService;
         private SubscriptionsView? _subsView;
         private PurchasesView? _purchasesView;
         private readonly ILogger _logger;
@@ -34,6 +36,8 @@ namespace NovaGames.UI.Views
 
             _userSession = App.AppHost!.Services.GetRequiredService<UserSession>();
             _userService = App.AppHost!.Services.GetRequiredService<UserApiService>();
+            _developerService = App.AppHost!.Services.GetRequiredService<DeveloperApiService>();
+            _authService = App.AppHost!.Services.GetRequiredService<AuthApiService>();
             _logger = App.AppHost.Services.GetRequiredService<ILogger>();
 
             this.Loaded += (s, e) =>
@@ -740,6 +744,142 @@ namespace NovaGames.UI.Views
             }
 
             InitializeProfile();
+            _ = LoadDeveloperStatusAsync();
+        }
+
+        private async Task LoadDeveloperStatusAsync()
+        {
+            if (txtDevStatusHeader == null) return;
+
+            try
+            {
+                var status = await _developerService.GetMyDeveloperStatusAsync();
+                if (status == null) return;
+
+                // Якщо адмін щойно видав або зняв статус розробника — автоматично оновлюємо JWT та хедер
+                if (_userSession.CurrentUser != null && _userSession.CurrentUser.IsDeveloper != status.IsDeveloper)
+                {
+                    await _authService.RefreshTokensAsync();
+                    _userSession.NotifyUserUpdated();
+                }
+
+                ApplyDeveloperStatusUi(status);
+            }
+            catch (Exception ex)
+            {
+                _ = _logger?.LogAsync($"Помилка перевірки статусу розробника: {ex.Message}", LogType.WARNING);
+            }
+        }
+
+        private void ApplyDeveloperStatusUi(MyDeveloperStatusResponseDto status)
+        {
+            borderDevAdminReason.Visibility = Visibility.Collapsed;
+            btnApplyDeveloper.Visibility = Visibility.Collapsed;
+            btnOpenDevPortal.Visibility = Visibility.Collapsed;
+            btnRefreshDevStatus.Visibility = Visibility.Collapsed;
+
+            if (status.IsDeveloper)
+            {
+                dotDevStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00D26A"));
+                txtDevStatusHeader.Text = string.IsNullOrWhiteSpace(status.StudioName)
+                    ? "СТАТУС РОЗРОБНИКА АКТИВНИЙ"
+                    : $"СТАТУС РОЗРОБНИКА АКТИВНИЙ • {status.StudioName}";
+                txtDevStatusHeader.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00D26A"));
+                txtDevStatusDesc.Text = "Ви можете створювати чернетки ігор, завантажувати білди й подавати їх на модерацію у Порталі розробника.";
+                btnOpenDevPortal.Visibility = Visibility.Visible;
+                return;
+            }
+
+            var latest = status.LatestApplication;
+            if (latest != null && latest.Status == NovaGames.Core.Entities.DeveloperApplicationStatus.Pending)
+            {
+                dotDevStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB900"));
+                txtDevStatusHeader.Text = "ЗАЯВКА НА РОЗГЛЯДІ";
+                txtDevStatusHeader.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFB900"));
+                txtDevStatusDesc.Text = $"Заявка від студії «{latest.StudioName}» (подано {latest.CreatedAtLocal:dd.MM.yyyy HH:mm}) очікує рішення адміністратора.";
+                btnRefreshDevStatus.Visibility = Visibility.Visible;
+                return;
+            }
+
+            if (latest != null && latest.Status == NovaGames.Core.Entities.DeveloperApplicationStatus.Rejected)
+            {
+                dotDevStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5555"));
+                txtDevStatusHeader.Text = "ПОПЕРЕДНЮ ЗАЯВКУ ВІДХИЛЕНО";
+                txtDevStatusHeader.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5555"));
+                txtDevStatusDesc.Text = "Ви можете врахувати зауваження адміністратора та подати нову заявку на участь у партнерській програмі.";
+
+                if (!string.IsNullOrWhiteSpace(latest.AdminComment))
+                {
+                    txtDevAdminReason.Text = $"Причина відмови: {latest.AdminComment}";
+                    borderDevAdminReason.Visibility = Visibility.Visible;
+                }
+
+                btnApplyDeveloper.Content = "ПОДАТИ ЗАЯВКУ ПОВТОРНО";
+                btnApplyDeveloper.Visibility = Visibility.Visible;
+                return;
+            }
+
+            dotDevStatus.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00ADEF"));
+            txtDevStatusHeader.Text = "СТАНЬТЕ РОЗРОБНИКОМ NOVAGAMES";
+            txtDevStatusHeader.Foreground = Brushes.White;
+            txtDevStatusDesc.Text = "Подайте заявку в партнерську програму, щоб створювати та публікувати власні ігри в каталозі після модерації.";
+            btnApplyDeveloper.Content = "СТАТИ РОЗРОБНИКОМ";
+            btnApplyDeveloper.Visibility = Visibility.Visible;
+        }
+
+        private async void BtnApplyDeveloper_Click(object sender, RoutedEventArgs e)
+        {
+            var modal = new DeveloperApplicationWindow(
+                defaultContact: _userSession.CurrentUser?.Email,
+                defaultStudio: _userSession.CurrentUser?.DeveloperStudioName)
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (modal.ShowDialog() != true || modal.ResultRequest == null) return;
+
+            btnApplyDeveloper.IsEnabled = false;
+            try
+            {
+                var result = await _developerService.SubmitDeveloperApplicationAsync(modal.ResultRequest);
+                var info = new ConfirmWindow(
+                    result.Success ? "ЗАЯВКУ НАДІСЛАНО" : "ПОМИЛКА",
+                    result.Message,
+                    "ЗРОЗУМІЛО",
+                    "",
+                    false,
+                    result.Success ? "#00ADEF" : "#FF5555",
+                    result.Success ? "ModernButtonStyle" : "DialogRedButtonStyle")
+                { Owner = Window.GetWindow(this) };
+                info.ShowDialog();
+
+                await LoadDeveloperStatusAsync();
+            }
+            finally
+            {
+                btnApplyDeveloper.IsEnabled = true;
+            }
+        }
+
+        private async void BtnRefreshDevStatus_Click(object sender, RoutedEventArgs e)
+        {
+            btnRefreshDevStatus.IsEnabled = false;
+            try
+            {
+                await _authService.RefreshTokensAsync();
+                _userSession.NotifyUserUpdated();
+                await LoadDeveloperStatusAsync();
+            }
+            finally
+            {
+                btnRefreshDevStatus.IsEnabled = true;
+            }
+        }
+
+        private void BtnOpenDevPortal_Click(object sender, RoutedEventArgs e)
+        {
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            mainWindow?.NavigateToDeveloperPortal();
         }
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)

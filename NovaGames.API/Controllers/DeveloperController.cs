@@ -102,7 +102,7 @@ namespace NovaGames.API.Controllers
 
         [HttpGet("my-games")]
         [Authorize(Policy = "DeveloperAccess")]
-        public async Task<ActionResult<IEnumerable<Game>>> GetMyGames()
+        public async Task<ActionResult<List<Game>>> GetMyGames()
         {
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var games = await _context.Products
@@ -111,7 +111,7 @@ namespace NovaGames.API.Controllers
                 .OrderByDescending(g => g.Id)
                 .ToListAsync();
 
-            return Ok(games);
+            return games;
         }
 
         [HttpPost("games")]
@@ -134,6 +134,10 @@ namespace NovaGames.API.Controllers
 
             game.Id = 0;
             game.DeveloperId = userId;
+            game.DeveloperName = string.IsNullOrWhiteSpace(game.DeveloperName)
+                ? (!string.IsNullOrWhiteSpace(user.DeveloperStudioName) ? user.DeveloperStudioName : user.Username)
+                : game.DeveloperName.Trim();
+            game.Discount = 0; // Знижками керує адміністратор у каталозі
             game.Status = GameStatus.Draft;
             game.IsPublished = false;
             game.ModeratorFeedback = null;
@@ -146,7 +150,8 @@ namespace NovaGames.API.Controllers
             await _auditLog.LogActionAsync(userId, "DEV_GAME_DRAFT_CREATE",
                 $"Розробник {user.Username} створив чернетку '{game.Title}' (ID:{game.Id}).");
 
-            return Ok(game);
+            // Повертаємо напряму як ActionResult<Game>, щоб System.Text.Json завжди додавав $type
+            return game;
         }
 
         [HttpPut("games/{id}")]
@@ -154,6 +159,7 @@ namespace NovaGames.API.Controllers
         public async Task<ActionResult<Game>> UpdateDeveloperGame(int id, [FromBody] Game updatedGame)
         {
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
             var existing = await _context.Products.FindAsync(id);
             if (existing == null) return NotFound("Гру не знайдено.");
 
@@ -171,8 +177,9 @@ namespace NovaGames.API.Controllers
 
             CleanupOrphanedGameImages(existing.Media, updatedGame.Media);
 
-            // Зберігаємо службові поля недоторканними, щоб розробник не міг сам поставити Status = Published
+            // Зберігаємо службові поля та знижку недоторканними
             var preservedStatus = existing.Status;
+            var preservedDiscount = existing.Discount;
             var preservedFeedback = existing.ModeratorFeedback;
             var preservedSubmittedAt = existing.SubmittedAt;
             var preservedReviewedAt = existing.ReviewedAt;
@@ -190,6 +197,10 @@ namespace NovaGames.API.Controllers
                 }
 
                 existing.DeveloperId = userId;
+                existing.DeveloperName = string.IsNullOrWhiteSpace(updatedGame.DeveloperName)
+                    ? (!string.IsNullOrWhiteSpace(user?.DeveloperStudioName) ? user!.DeveloperStudioName! : (user?.Username ?? existing.DeveloperName))
+                    : updatedGame.DeveloperName.Trim();
+                existing.Discount = preservedDiscount;
                 existing.Status = preservedStatus;
                 existing.IsPublished = false;
                 existing.ModeratorFeedback = preservedFeedback;
@@ -206,7 +217,7 @@ namespace NovaGames.API.Controllers
             await _auditLog.LogActionAsync(userId, "DEV_GAME_UPDATE",
                 $"Розробник оновив гру '{existing.Title}' (ID:{id}, статус: {existing.Status}).");
 
-            return Ok(existing);
+            return existing;
         }
 
         [HttpPost("games/{id}/submit")]
@@ -428,8 +439,16 @@ namespace NovaGames.API.Controllers
                     Status = g.Status,
                     ModeratorFeedback = g.ModeratorFeedback,
                     DeveloperId = g.DeveloperId,
+                    DeveloperName = !string.IsNullOrWhiteSpace(g.DeveloperName)
+                        ? g.DeveloperName
+                        : (!string.IsNullOrWhiteSpace(dev?.DeveloperStudioName) ? dev!.DeveloperStudioName! : (dev?.Username ?? "Платформа")),
                     DeveloperUsername = dev?.Username ?? "Платформа",
                     DeveloperStudioName = dev?.DeveloperStudioName ?? string.Empty,
+                    ShippingWeightKg = g is PhysicalGame pg ? pg.ShippingWeight : 0,
+                    StockQuantity = g is PhysicalGame pg2 ? pg2.StockQuantity : null,
+                    DurationMonths = g is SubscriptionGame sg ? sg.DurationMonths : 0,
+                    IncludesAllDigitalGames = g is SubscriptionGame sg2 && sg2.IncludesAllDigitalGames,
+                    Requirements = g is DigitalGame dg3 ? dg3.Requirements : null,
                     SubmittedAt = g.SubmittedAt,
                     ReviewedAt = g.ReviewedAt
                 };

@@ -51,6 +51,10 @@ namespace NovaGames.API.Controllers
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+            var product = await _context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == productId);
+            if (product == null || !product.IsVisibleInStore())
+                return BadRequest("Цей товар наразі недоступний для додавання в кошик.");
+
             // Перевіряємо, чи немає її вже там
             var existingItem = await _context.CartItems.FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == productId);
             if (existingItem != null) return BadRequest("Гра вже у кошику.");
@@ -125,6 +129,12 @@ namespace NovaGames.API.Controllers
 
                 var productIds = cartItems.Select(c => c.ProductId).ToList();
                 var products = await _context.Products.Where(p => productIds.Contains(p.Id)).ToListAsync();
+
+                var unavailableProduct = products.FirstOrDefault(p => !p.IsVisibleInStore());
+                if (unavailableProduct != null)
+                {
+                    return BadRequest($"Товар «{unavailableProduct.Title}» наразі недоступний для покупки. Видаліть його з кошика.");
+                }
 
                 // Перевіряємо наявність на складі для фізичних товарів ДО списання коштів
                 var physicalProducts = products.OfType<PhysicalGame>().ToList();
