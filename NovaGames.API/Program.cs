@@ -14,17 +14,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.SetIsOriginAllowed(_ => true)
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
-    });
-});
-
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
@@ -128,8 +117,6 @@ app.UseHttpsRedirection();
 app.UseMiddleware<NovaGames.API.Middleware.ExceptionMiddleware>();
 
 app.UseStaticFiles();
-
-app.UseCors("AllowAll");
 
 app.UseAuthentication();
 
