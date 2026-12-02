@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using NovaGames.API.Data;
 using NovaGames.API.DTOs;
+using NovaGames.API.Helpers;
 using NovaGames.API.Services;
 using NovaGames.Core.Entities;
 using System.Security.Claims;
@@ -62,18 +63,30 @@ namespace NovaGames.API.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> BlockUser(int id)
         {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int adminId))
+                return Unauthorized();
+
+            var admin = await _context.Users.FindAsync(adminId);
+            if (admin == null) return Unauthorized();
+
             var user = await _context.Users.FindAsync(id);
             if (user == null) return NotFound("Користувача не знайдено");
 
-            if (user.Role == UserRole.SuperAdmin)
-                return BadRequest("Неможливо заблокувати SuperAdmin'а!");
+            if (admin.Id == user.Id)
+                return BadRequest("Ви не можете заблокувати власний акаунт!");
 
-            // user.IsBlocked = true; 
+            if (!ModerationHelper.CanModerate(admin.Role, user.Role))
+                return StatusCode(StatusCodes.Status403Forbidden, "Недостатньо прав для блокування цього користувача.");
+
+            user.IsBanned = true;
+            user.BannedUntil = null;
+            user.BanReason = ModerationHelper.DefaultBanReason;
+            user.RefreshToken = null;
+            user.RefreshTokenExpiryTime = null;
 
             await _context.SaveChangesAsync();
 
-            int adminId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await _auditLog.LogActionAsync(adminId, "USER_BLOCK", $"Адмін заблокував користувача ID:{id}");
+            await _auditLog.LogActionAsync(adminId, "USER_BLOCK", $"Адмін {admin.Username} заблокував користувача {user.Username} (ID:{id})");
 
             return NoContent();
         }

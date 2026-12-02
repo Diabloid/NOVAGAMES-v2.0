@@ -21,6 +21,7 @@ namespace NovaGames.API.Data
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<SavedCard> SavedCards { get; set; }
         public DbSet<Review> Reviews { get; set; }
+        public DbSet<ReviewReport> ReviewReports { get; set; }
 
         // Правила
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -95,6 +96,38 @@ namespace NovaGames.API.Data
 
             modelBuilder.Entity<Review>()
                 .ToTable("Reviews", t => t.HasCheckConstraint("CK_Review_Rating", "Rating >= 1 AND Rating <= 5"));
+
+            modelBuilder.Entity<User>()
+                .Property(u => u.BanReason).HasMaxLength(500);
+            modelBuilder.Entity<User>()
+                .Property(u => u.MuteReason).HasMaxLength(500);
+
+            // 4. Налаштування таблиці Скарг на відгуки
+            modelBuilder.Entity<ReviewReport>(entity =>
+            {
+                entity.Property(rr => rr.Status)
+                      .HasConversion<string>();
+
+                entity.HasOne(rr => rr.Review)
+                      .WithMany()
+                      .HasForeignKey(rr => rr.ReviewId)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(rr => rr.ReporterUser)
+                      .WithMany()
+                      .HasForeignKey(rr => rr.ReporterUserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(rr => rr.ReportedUser)
+                      .WithMany()
+                      .HasForeignKey(rr => rr.ReportedUserId)
+                      .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(rr => rr.ResolvedByUser)
+                      .WithMany()
+                      .HasForeignKey(rr => rr.ResolvedByUserId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
         }
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NovaGames.API.Data;
 using NovaGames.API.DTOs;
+using NovaGames.API.Helpers;
 using NovaGames.API.Services;
 using NovaGames.Core.Entities;
 using System.IdentityModel.Tokens.Jwt;
@@ -90,9 +91,23 @@ namespace NovaGames.API.Controllers
                 return Unauthorized("Невірний логін або пароль.");
             }
 
+            // 2.5. Перевірка статусу блокування (бану)
+            if (user.IsBanned)
+            {
+                if (user.IsBanActive())
+                {
+                    var banError = ModerationHelper.CreateBanError(user);
+                    await _auditLog.LogActionAsync(user.Id, "LOGIN_BLOCKED_BANNED", $"Заблокований користувач {user.Username} намагався увійти. Причина: {banError.Reason}");
+                    return StatusCode(StatusCodes.Status403Forbidden, banError);
+                }
+
+                // Якщо термін тимчасового бану минув — автоматично знімаємо блокування
+                user.ClearBan();
+                await _auditLog.LogActionAsync(user.Id, "USER_BAN_EXPIRED", $"Термін блокування користувача {user.Username} завершився, бан знято автоматично.");
+            }
+
             // 3. Оновлюємо дату останнього входу
-            user.LastLoginDate = DateTime.Now;
-            await _context.SaveChangesAsync();
+            user.LastLoginDate = DateTime.UtcNow;
 
             // 4. Генеруємо JWT-токен та Refresh-токен
             var token = GenerateJwtToken(user);
@@ -122,6 +137,25 @@ namespace NovaGames.API.Controllers
             {
                 await _auditLog.LogActionAsync(user?.Id, "REFRESH_TOKEN_FAILED", "Спроба оновлення токена з простроченим або недійсним RefreshToken.");
                 return Unauthorized("Refresh token недійсний або прострочений. Потрібна повторна авторизація.");
+            }
+
+            // Перевірка статусу блокування при оновленні токена
+            if (user.IsBanned)
+            {
+                if (user.IsBanActive())
+                {
+                    // Відкликаємо сесію заблокованого користувача
+                    user.RefreshToken = null;
+                    user.RefreshTokenExpiryTime = null;
+                    await _context.SaveChangesAsync();
+
+                    var banError = ModerationHelper.CreateBanError(user);
+                    await _auditLog.LogActionAsync(user.Id, "REFRESH_BLOCKED_BANNED", $"Заблокований користувач {user.Username} намагався оновити токен.");
+                    return StatusCode(StatusCodes.Status403Forbidden, banError);
+                }
+
+                user.ClearBan();
+                await _auditLog.LogActionAsync(user.Id, "USER_BAN_EXPIRED", $"Термін блокування користувача {user.Username} завершився, бан знято автоматично.");
             }
 
             var newJwtToken = GenerateJwtToken(user);

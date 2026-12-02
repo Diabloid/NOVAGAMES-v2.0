@@ -26,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\NovaGames.API\NovaGames.API.csproj" />
     <ProjectReference Include="..\NovaGames.Core\NovaGames.Core.csproj" />
     <ProjectReference Include="..\NovaGames.UI\NovaGames.UI.csproj" />
   </ItemGroup>
