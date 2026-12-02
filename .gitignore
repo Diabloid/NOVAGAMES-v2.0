@@ -23,10 +23,17 @@ packages/
 *.nuget.props
 *.nuget.targets
 
-# ASP.NET Core
+# ASP.NET Core & Local Secrets
+NovaGames.API/appsettings.json
+NovaGames.API/appsettings.*.json
+!NovaGames.API/appsettings.Development.json
+!NovaGames.API/appsettings.example.json
 appsettings.Production.json
 *.pfx
 *.certificate
+
+# Local game build archives (large binaries)
+NovaGames.API/wwwroot/games/*.zip
 
 # OS generated files
 Thumbs.db
