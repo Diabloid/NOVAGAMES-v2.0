@@ -158,10 +158,32 @@
             <!-- ТРЕЙ -->
             <tb:TaskbarIcon x:Name="MyNotifyIcon" ToolTipText="NOVA GAMES Store" IconSource="/Assets/LOGO.ico" Visibility="Visible" TrayMouseDoubleClick="Tray_Restore_Click">
                 <tb:TaskbarIcon.ContextMenu>
-                    <ContextMenu Style="{StaticResource DarkContextMenuStyle}">
+                    <ContextMenu Style="{StaticResource DarkContextMenuStyle}" Opened="TrayContextMenu_Opened">
                         <MenuItem Header="Відкрити Nova Games" Click="Tray_Restore_Click" FontWeight="Bold" Style="{StaticResource DarkMenuItemStyle}"/>
+                        <MenuItem x:Name="trayItemServerStatus" Click="Tray_ServerStatus_Click" Style="{StaticResource DarkMenuItemStyle}">
+                            <MenuItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="trayServerStatusDot" Width="8" Height="8" Fill="#888888" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="trayServerStatusText" Text="Сервер: Перевірка..." Foreground="#CCCCCC" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </MenuItem.Header>
+                        </MenuItem>
+
                         <Separator Style="{StaticResource DarkSeparatorStyle}"/>
-                        <MenuItem Header="Вийти" Click="Tray_Exit_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+
+                        <MenuItem Header="Магазин" Click="Tray_Store_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+                        <MenuItem Header="Бібліотека" Click="Tray_Library_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+                        <MenuItem x:Name="trayItemCart" Header="Кошик (0)" Click="Tray_Cart_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+                        <MenuItem Header="Мій профіль" Click="Tray_Profile_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+
+                        <Separator Style="{StaticResource DarkSeparatorStyle}"/>
+
+                        <MenuItem Header="Перевірити оновлення" Click="Tray_CheckUpdates_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+                        <MenuItem Header="Вийти з акаунту" Click="Tray_Logout_Click" Style="{StaticResource DarkMenuItemStyle}"/>
+
+                        <Separator Style="{StaticResource DarkSeparatorStyle}"/>
+
+                        <MenuItem Header="Закрити програму" Click="Tray_Exit_Click" Foreground="#FF6B6B" Style="{StaticResource DarkMenuItemStyle}"/>
                     </ContextMenu>
                 </tb:TaskbarIcon.ContextMenu>
             </tb:TaskbarIcon>

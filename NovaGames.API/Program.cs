@@ -124,6 +124,13 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
+app.MapGet("/api/v1/health", () => Results.Ok(new
+{
+    Status = "Online",
+    Version = "2.0.0",
+    ServerTimeUtc = DateTime.UtcNow
+})).AllowAnonymous();
+
 app.MapControllers();
 
 app.Run();

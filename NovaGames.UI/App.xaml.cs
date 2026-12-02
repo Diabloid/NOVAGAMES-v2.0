@@ -76,6 +76,11 @@ namespace NovaGames.UI
                         client.BaseAddress = new Uri(GetApiBase(sp));
                     }).AddHttpMessageHandler<AuthHeaderHandler>();
 
+                    services.AddHttpClient<AuditLogApiService>((sp, client) =>
+                    {
+                        client.BaseAddress = new Uri(GetApiBase(sp));
+                    }).AddHttpMessageHandler<AuthHeaderHandler>();
+
                     // 3. РЕЄСТРУЄМО VIEWMODELS (MVVM)
                     services.AddTransient<NovaGames.UI.ViewModels.MainWindowViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.StoreViewModel>();

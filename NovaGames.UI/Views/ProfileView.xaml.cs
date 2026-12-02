@@ -277,6 +277,18 @@ namespace NovaGames.UI.Views
             }
         }
 
+        public void OpenSettingsTab()
+        {
+            rbSettings.IsChecked = true;
+            if (IsLoaded)
+            {
+                SettingsContentGrid.Visibility = Visibility.Visible;
+                DynamicTabContent.Visibility = Visibility.Collapsed;
+                SyncDeliveryFieldsFromSession();
+                MoveIndicatorTo(rbSettings);
+            }
+        }
+
         // Допоміжний метод: Конвертує Base64 у картинку для UI
         private void LoadProfileAvatarImage(string avatarData)
         {

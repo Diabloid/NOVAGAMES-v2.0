@@ -3,11 +3,14 @@ using NovaGames.Core.Entities;
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
 using NovaGames.Core.Services;
+using NovaGames.UI.Models.DTOs;
 using NovaGames.UI.Services;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
 namespace NovaGames.UI.Views
@@ -16,6 +19,7 @@ namespace NovaGames.UI.Views
     {
         private readonly GameApiService _gameService;
         private readonly UserApiService _userService;
+        private readonly AuditLogApiService _auditLogService;
         private readonly UserSession _userSession;
         private readonly ILogger _logger;
         private List<Game> _allGames = new List<Game>();
@@ -27,11 +31,17 @@ namespace NovaGames.UI.Views
         private Game? _editingGame = null;
         private User? _selectedUser = null;
 
+        private int _auditCurrentPage = 1;
+        private int _auditTotalPages = 1;
+        private const int AuditPageSize = 25;
+        private bool _isUpdatingAuditActionCombo = false;
+
         public AdminView()
         {
             InitializeComponent();
             _gameService = App.AppHost!.Services.GetRequiredService<GameApiService>();
             _userService = App.AppHost!.Services.GetRequiredService<UserApiService>();
+            _auditLogService = App.AppHost!.Services.GetRequiredService<AuditLogApiService>();
             _userSession = App.AppHost!.Services.GetRequiredService<UserSession>();
             _logger = App.AppHost!.Services.GetRequiredService<ILogger>();
 
@@ -39,6 +49,7 @@ namespace NovaGames.UI.Views
             {
                 if (rbTabGames.IsChecked == true) MoveIndicatorTo(rbTabGames);
                 else if (rbTabUsers.IsChecked == true) MoveIndicatorTo(rbTabUsers);
+                else if (rbTabAuditLogs.IsChecked == true) MoveIndicatorTo(rbTabAuditLogs);
             };
 
             this.IsVisibleChanged += (s, e) =>
@@ -52,6 +63,10 @@ namespace NovaGames.UI.Views
                     else if (rbTabUsers.IsChecked == true)
                     {
                         _ = LoadUsersAsync();
+                    }
+                    else if (rbTabAuditLogs.IsChecked == true)
+                    {
+                        _ = LoadAuditLogsAsync();
                     }
                 }
             };
@@ -144,10 +159,10 @@ namespace NovaGames.UI.Views
             return false;
         }
 
-        // ЛОГІКА ПЕРЕКЛЮЧЕННЯ ВКЛАДОК (ІГРИ/КОРИСТУВАЧІ)
+        // ЛОГІКА ПЕРЕКЛЮЧЕННЯ ВКЛАДОК (ІГРИ / КОРИСТУВАЧІ / АУДИТ ЛОГІВ)
         private void Tab_Checked(object sender, RoutedEventArgs e)
         {
-            if (GamesContainer == null || UsersContainer == null) return;
+            if (GamesContainer == null || UsersContainer == null || AuditLogsContainer == null) return;
 
             if (sender is RadioButton rb)
                 MoveIndicatorTo(rb);
@@ -156,14 +171,24 @@ namespace NovaGames.UI.Views
             {
                 GamesContainer.Visibility = Visibility.Visible;
                 UsersContainer.Visibility = Visibility.Collapsed;
+                AuditLogsContainer.Visibility = Visibility.Collapsed;
             }
             else if (rbTabUsers.IsChecked == true)
             {
                 GamesContainer.Visibility = Visibility.Collapsed;
                 UsersContainer.Visibility = Visibility.Visible;
+                AuditLogsContainer.Visibility = Visibility.Collapsed;
 
                 listAdminUsers.ItemsSource = null;
                 _ = LoadUsersAsync();
+            }
+            else if (rbTabAuditLogs.IsChecked == true)
+            {
+                GamesContainer.Visibility = Visibility.Collapsed;
+                UsersContainer.Visibility = Visibility.Collapsed;
+                AuditLogsContainer.Visibility = Visibility.Visible;
+
+                _ = LoadAuditLogsAsync();
             }
         }
 
@@ -836,6 +861,223 @@ namespace NovaGames.UI.Views
 
             AdminIndicatorTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, moveAnimation);
             AdminSlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, resizeAnimation);
+        }
+
+        // ================= ВКЛАДКА АУДИТ-ЛОГІВ =================
+
+        private (string? ActionType, int? UserId, string? Search, DateTime? DateFrom, DateTime? DateTo) ReadAuditFilters()
+        {
+            string? selectedAction = null;
+            if (comboAuditAction?.SelectedItem is ComboBoxItem cbi && cbi.Tag is string tag && tag != "ALL")
+                selectedAction = tag;
+
+            int? parsedUserId = null;
+            if (!string.IsNullOrWhiteSpace(txtAuditUserId?.Text) && int.TryParse(txtAuditUserId.Text.Trim(), out int uid))
+                parsedUserId = uid;
+
+            string? search = string.IsNullOrWhiteSpace(txtAuditSearch?.Text) ? null : txtAuditSearch.Text.Trim();
+            DateTime? dateFrom = dpAuditFrom?.SelectedDate;
+            DateTime? dateTo = dpAuditTo?.SelectedDate;
+
+            return (selectedAction, parsedUserId, search, dateFrom, dateTo);
+        }
+
+        private async Task LoadAuditLogsAsync()
+        {
+            if (gridAuditLogs == null) return;
+
+            txtAuditLoading.Visibility = Visibility.Visible;
+            txtAuditEmpty.Visibility = Visibility.Collapsed;
+
+            try
+            {
+                var (actionType, userId, search, dateFrom, dateTo) = ReadAuditFilters();
+                var response = await _auditLogService.GetLogsAsync(
+                    actionType, userId, search, dateFrom, dateTo, _auditCurrentPage, AuditPageSize);
+
+                _auditCurrentPage = response.Page;
+                _auditTotalPages = Math.Max(1, response.TotalPages);
+
+                PopulateAuditActionCombo(response.AvailableActionTypes, actionType);
+
+                gridAuditLogs.ItemsSource = response.Items;
+                txtAuditTotalBadge.Text = $"({response.TotalCount})";
+
+                if (response.TotalCount == 0)
+                {
+                    txtAuditRangeInfo.Text = "Показано 0 із 0 записів";
+                    txtAuditEmpty.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    int fromIdx = ((_auditCurrentPage - 1) * AuditPageSize) + 1;
+                    int toIdx = Math.Min(_auditCurrentPage * AuditPageSize, response.TotalCount);
+                    txtAuditRangeInfo.Text = $"Показано {fromIdx}–{toIdx} із {response.TotalCount} записів";
+                }
+
+                txtAuditPageInfo.Text = $"Сторінка {_auditCurrentPage} з {_auditTotalPages}";
+                btnAuditPrev.IsEnabled = _auditCurrentPage > 1;
+                btnAuditNext.IsEnabled = _auditCurrentPage < _auditTotalPages;
+            }
+            catch (Exception ex)
+            {
+                _ = _logger?.LogAsync($"Помилка завантаження аудит-логів: {ex.Message}", LogType.ERROR);
+            }
+            finally
+            {
+                txtAuditLoading.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void PopulateAuditActionCombo(List<string> actionTypes, string? currentSelectedTag)
+        {
+            if (comboAuditAction == null) return;
+
+            _isUpdatingAuditActionCombo = true;
+            try
+            {
+                comboAuditAction.Items.Clear();
+                var allItem = new ComboBoxItem { Content = "Усі події", Tag = "ALL" };
+                comboAuditAction.Items.Add(allItem);
+
+                ComboBoxItem toSelect = allItem;
+                foreach (var code in actionTypes)
+                {
+                    string label = AuditLogItemDto.FormatActionLabel(code);
+                    string display = label.Equals(code, StringComparison.OrdinalIgnoreCase)
+                        ? code
+                        : $"{label} ({code})";
+
+                    var item = new ComboBoxItem { Content = display, Tag = code };
+                    comboAuditAction.Items.Add(item);
+
+                    if (!string.IsNullOrEmpty(currentSelectedTag) &&
+                        code.Equals(currentSelectedTag, StringComparison.OrdinalIgnoreCase))
+                    {
+                        toSelect = item;
+                    }
+                }
+
+                comboAuditAction.SelectedItem = toSelect;
+            }
+            finally
+            {
+                _isUpdatingAuditActionCombo = false;
+            }
+        }
+
+        private async void BtnRefreshAuditLogs_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadAuditLogsAsync();
+        }
+
+        private async void BtnApplyAuditFilter_Click(object sender, RoutedEventArgs e)
+        {
+            _auditCurrentPage = 1;
+            await LoadAuditLogsAsync();
+        }
+
+        private async void BtnResetAuditFilter_Click(object sender, RoutedEventArgs e)
+        {
+            txtAuditSearch.Text = string.Empty;
+            txtAuditUserId.Text = string.Empty;
+            dpAuditFrom.SelectedDate = null;
+            dpAuditTo.SelectedDate = null;
+
+            _isUpdatingAuditActionCombo = true;
+            if (comboAuditAction.Items.Count > 0)
+                comboAuditAction.SelectedIndex = 0;
+            _isUpdatingAuditActionCombo = false;
+
+            _auditCurrentPage = 1;
+            await LoadAuditLogsAsync();
+        }
+
+        private async void ComboAuditAction_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isUpdatingAuditActionCombo || !IsLoaded || AuditLogsContainer.Visibility != Visibility.Visible)
+                return;
+
+            _auditCurrentPage = 1;
+            await LoadAuditLogsAsync();
+        }
+
+        private async void AuditFilter_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                _auditCurrentPage = 1;
+                await LoadAuditLogsAsync();
+            }
+        }
+
+        private async void BtnAuditPrev_Click(object sender, RoutedEventArgs e)
+        {
+            if (_auditCurrentPage <= 1) return;
+            _auditCurrentPage--;
+            await LoadAuditLogsAsync();
+        }
+
+        private async void BtnAuditNext_Click(object sender, RoutedEventArgs e)
+        {
+            if (_auditCurrentPage >= _auditTotalPages) return;
+            _auditCurrentPage++;
+            await LoadAuditLogsAsync();
+        }
+
+        private async void BtnExportAuditCsv_Click(object sender, RoutedEventArgs e)
+        {
+            var saveDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Експорт аудит-логів",
+                Filter = "CSV файли (*.csv)|*.csv",
+                FileName = $"novagames_audit_logs_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+            };
+
+            if (saveDialog.ShowDialog() != true) return;
+
+            btnExportAuditCsv.IsEnabled = false;
+            try
+            {
+                var (actionType, userId, search, dateFrom, dateTo) = ReadAuditFilters();
+                var (success, bytes, errorMessage) = await _auditLogService.ExportCsvAsync(
+                    actionType, userId, search, dateFrom, dateTo);
+
+                if (success && bytes != null)
+                {
+                    await File.WriteAllBytesAsync(saveDialog.FileName, bytes);
+                    var dialog = new ConfirmWindow(
+                        "ЕКСПОРТ ЗАВЕРШЕНО",
+                        $"Аудит-логи успішно збережено у файл:\n{saveDialog.FileName}",
+                        "ЗРОЗУМІЛО",
+                        "",
+                        false,
+                        "#00ADEF",
+                        "ModernButtonStyle")
+                    { Owner = Window.GetWindow(this) };
+                    dialog.ShowDialog();
+                }
+                else
+                {
+                    var dialog = new ConfirmWindow(
+                        "ПОМИЛКА ЕКСПОРТУ",
+                        string.IsNullOrWhiteSpace(errorMessage) ? "Не вдалося експортувати логи." : errorMessage,
+                        "ЗРОЗУМІЛО",
+                        "",
+                        false)
+                    { Owner = Window.GetWindow(this) };
+                    dialog.ShowDialog();
+                }
+            }
+            catch (Exception ex)
+            {
+                _ = _logger?.LogAsync($"Помилка експорту CSV аудит-логів: {ex.Message}", LogType.ERROR);
+                MessageBox.Show($"Помилка збереження файлу: {ex.Message}", "Помилка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                btnExportAuditCsv.IsEnabled = true;
+            }
         }
     }
 }

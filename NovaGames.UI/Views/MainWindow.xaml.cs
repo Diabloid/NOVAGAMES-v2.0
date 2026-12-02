@@ -26,6 +26,9 @@ namespace NovaGames.UI
         private readonly User? _currentUser;
         private readonly UserApiService _userService;
         private readonly CartApiService _cartService;
+        private readonly AuditLogApiService _auditLogService;
+        private readonly System.Windows.Threading.DispatcherTimer _serverHealthTimer;
+        private const string AppClientVersion = "2.0.0";
 
         // Кешовані екземпляри сторінок
         private StoreView? _storeView;
@@ -40,14 +43,21 @@ namespace NovaGames.UI
 
         private decimal _pendingReplenishAmount = 0;
         // Конструктор
-        public MainWindow(UserSession session, GameApiService gameService, UserApiService userService, CartApiService cartService, ILogger logger)
+        public MainWindow(UserSession session, GameApiService gameService, UserApiService userService, CartApiService cartService, AuditLogApiService auditLogService, ILogger logger)
         {
             InitializeComponent();
             _gameService = gameService;
             _userService = userService;
+            _auditLogService = auditLogService;
             _logger = logger;
             _cartService = cartService;
             _userSession = session;
+
+            _serverHealthTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(60)
+            };
+            _serverHealthTimer.Tick += async (s, e) => await RefreshServerStatusAsync();
 
             // Дістаємо юзера з сесії
             if (_userSession.CurrentUser == null)
@@ -73,10 +83,13 @@ namespace NovaGames.UI
                 btnNavStore.IsChecked = true;
                 // Викликаємо метод при старті, щоб одразу намалювати аватарку!
                 UpdateHeaderAvatar();
+                _serverHealthTimer.Start();
+                _ = RefreshServerStatusAsync();
             };
 
             this.Closed += (s, e) =>
             {
+                _serverHealthTimer.Stop();
                 _userSession.CurrentUserUpdated -= UpdateHeaderAvatar;
                 _cartService.CartCountChanged -= UpdateCartBadge;
                 if (MyNotifyIcon != null)
@@ -119,6 +132,11 @@ namespace NovaGames.UI
                 else
                 {
                     badge.Visibility = Visibility.Collapsed;
+                }
+
+                if (trayItemCart != null)
+                {
+                    trayItemCart.Header = count > 0 ? $"Кошик ({count})" : "Кошик (0)";
                 }
             });
         }
@@ -368,11 +386,158 @@ namespace NovaGames.UI
 
         // --- ЛОГІКА ТРЕЮ ---
 
-        private void Tray_Restore_Click(object sender, RoutedEventArgs e)
+        private void RestoreFromTray()
         {
             this.Show();
-            this.WindowState = WindowState.Normal;
-            this.Activate(); // Робить вікно активним (поверх інших)
+            if (this.WindowState == WindowState.Minimized)
+                this.WindowState = _previousState == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+            this.Activate();
+            this.Topmost = true;
+            this.Topmost = false;
+            this.Focus();
+        }
+
+        private async Task RefreshServerStatusAsync()
+        {
+            var (isOnline, version) = await _auditLogService.CheckServerHealthAsync();
+
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                if (trayServerStatusDot != null && trayServerStatusText != null)
+                {
+                    if (isOnline)
+                    {
+                        trayServerStatusDot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00D26A"));
+                        trayServerStatusText.Text = "Сервер: Підключено";
+                        trayServerStatusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00D26A"));
+                    }
+                    else
+                    {
+                        trayServerStatusDot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5555"));
+                        trayServerStatusText.Text = "Сервер: Недоступний";
+                        trayServerStatusText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5555"));
+                    }
+                }
+
+                if (MyNotifyIcon != null)
+                {
+                    MyNotifyIcon.ToolTipText = isOnline
+                        ? $"NOVA GAMES Store v{version} — Підключено"
+                        : "NOVA GAMES Store — Сервер недоступний";
+                }
+            });
+        }
+
+        private async void TrayContextMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            await RefreshServerStatusAsync();
+        }
+
+        private async void Tray_ServerStatus_Click(object sender, RoutedEventArgs e)
+        {
+            await RefreshServerStatusAsync();
+        }
+
+        private void Tray_Restore_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+        }
+
+        private void Tray_Store_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+            NavigateToStore();
+        }
+
+        private void Tray_Library_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+            NavigateToLibrary();
+        }
+
+        private void Tray_Cart_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+            BtnCart_Click(sender, e);
+        }
+
+        private void Tray_Profile_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+            if (_profileView == null) _profileView = new ProfileView();
+            MainContent.Content = _profileView;
+            ClearTopNavSelection();
+        }
+
+        private async void Tray_CheckUpdates_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+            var (isOnline, serverVersion) = await _auditLogService.CheckServerHealthAsync();
+
+            if (!isOnline)
+            {
+                var errDialog = new ConfirmWindow(
+                    "ПЕРЕВІРКА ОНОВЛЕНЬ",
+                    "Не вдалося зв'язатися із сервером Nova Games. Перевірте, чи запущений API.",
+                    "ЗРОЗУМІЛО",
+                    "",
+                    false)
+                { Owner = this };
+                errDialog.ShowDialog();
+                return;
+            }
+
+            string msg = string.Equals(serverVersion, AppClientVersion, StringComparison.OrdinalIgnoreCase)
+                ? $"Ви використовуєте актуальну версію Nova Games v{AppClientVersion}.\nЗ'єднання із сервером стабільне."
+                : $"Поточна версія клієнта: v{AppClientVersion}\nДоступна версія сервера: v{serverVersion}";
+
+            var infoDialog = new ConfirmWindow(
+                "ПЕРЕВІРКА ОНОВЛЕНЬ",
+                msg,
+                "ЧУДОВО",
+                "",
+                false,
+                "#00ADEF",
+                "ModernButtonStyle")
+            { Owner = this };
+            infoDialog.ShowDialog();
+        }
+
+        private void Tray_Logout_Click(object sender, RoutedEventArgs e)
+        {
+            RestoreFromTray();
+
+            var dialog = new ConfirmWindow(
+                "ВИХІД З АКАУНТА",
+                "Ви дійсно хочете вийти з профілю?",
+                "ВИЙТИ",
+                "Для доступу до бібліотеки доведеться авторизуватись знову.")
+            { Owner = this };
+
+            if (dialog.ShowDialog() == true)
+            {
+                _cartService.ClearLocalState();
+                _userSession.CurrentUser = null;
+                _userSession.Token = null;
+                _userSession.RefreshToken = null;
+
+                var tokenStorage = App.AppHost!.Services.GetRequiredService<TokenStorageService>();
+                tokenStorage.ClearToken();
+
+                var navigationService = App.AppHost!.Services.GetRequiredService<INavigationService>();
+                navigationService.NavigateTo<LoginWindow>(this);
+            }
+        }
+
+        private void ClearTopNavSelection()
+        {
+            btnNavStore.IsChecked = false;
+            btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
+            btnNavAdmin.IsChecked = false;
+
+            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+            SlidingIndicator.Width = 0;
         }
 
         private void Tray_Exit_Click(object sender, RoutedEventArgs e)

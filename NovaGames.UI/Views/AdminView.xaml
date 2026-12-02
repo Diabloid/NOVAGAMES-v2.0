@@ -9,6 +9,379 @@
     <UserControl.Resources>
         <conv:AvatarConverter x:Key="AvatarConverter"/>
         <conv:FirstLetterConverter x:Key="FirstLetterConverter"/>
+        <conv:HexToBrushConverter x:Key="HexToBrushConverter"/>
+
+        <!-- Повна темна стилізація DatePicker та Calendar під дизайн NovaGames -->
+        <Style x:Key="DarkCalendarDayButtonStyle" TargetType="CalendarDayButton">
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinWidth" Value="30"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarDayButton">
+                        <Border x:Name="Bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6">
+                            <ContentPresenter x:Name="NormalText" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsInactive" Value="True">
+                                <Setter Property="Foreground" Value="#555555"/>
+                            </Trigger>
+                            <Trigger Property="IsToday" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#00ADEF"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#2A3642"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#00ADEF"/>
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#00ADEF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                            <Trigger Property="IsBlackedOut" Value="True">
+                                <Setter Property="Foreground" Value="#444444"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkCalendarButtonStyle" TargetType="CalendarButton">
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinWidth" Value="54"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarButton">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="6" Padding="6,4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#2A3642"/>
+                            </Trigger>
+                            <Trigger Property="HasSelectedDays" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#00ADEF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkCalendarItemStyle" TargetType="CalendarItem">
+            <Setter Property="Background" Value="#1C1C1C"/>
+            <Setter Property="BorderBrush" Value="#333333"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarItem">
+                        <Border x:Name="PART_Root" Background="#1C1C1C" BorderBrush="#333333" BorderThickness="1" CornerRadius="10" Padding="10">
+                            <Border.Resources>
+                                <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+                                    <TextBlock Foreground="#888888" FontWeight="Bold" FontSize="11"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Margin="0,2,0,6" Text="{Binding}"/>
+                                </DataTemplate>
+                            </Border.Resources>
+                            <Border.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="4" Opacity="0.7"/>
+                            </Border.Effect>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Шапка календаря (місяць і стрілки) -->
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button x:Name="PART_PreviousButton" Grid.Column="0" Width="28" Height="28" Cursor="Hand" Focusable="False">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                                                    <Path x:Name="arrow" Data="M 6,0 L 0,5 L 6,10" Stroke="#AAAAAA" StrokeThickness="1.8"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="bd" Property="Background" Value="#2A2A2A"/>
+                                                        <Setter TargetName="arrow" Property="Stroke" Value="#00ADEF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <Button x:Name="PART_HeaderButton" Grid.Column="1" Cursor="Hand" Focusable="False"
+                                            Foreground="White" FontWeight="Bold" FontSize="13">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="8,4">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="bd" Property="Background" Value="#2A2A2A"/>
+                                                        <Setter Property="Foreground" Value="#00ADEF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <Button x:Name="PART_NextButton" Grid.Column="2" Width="28" Height="28" Cursor="Hand" Focusable="False">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                                                    <Path x:Name="arrow" Data="M 0,0 L 6,5 L 0,10" Stroke="#AAAAAA" StrokeThickness="1.8"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="bd" Property="Background" Value="#2A2A2A"/>
+                                                        <Setter TargetName="arrow" Property="Stroke" Value="#00ADEF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Сітка днів -->
+                                <Grid x:Name="PART_MonthView" Grid.Row="1" Visibility="Visible">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                </Grid>
+
+                                <!-- Сітка місяців / років -->
+                                <Grid x:Name="PART_YearView" Grid.Row="1" Visibility="Hidden">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkCalendarStyle" TargetType="Calendar">
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="Background" Value="#1C1C1C"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CalendarDayButtonStyle" Value="{StaticResource DarkCalendarDayButtonStyle}"/>
+            <Setter Property="CalendarButtonStyle" Value="{StaticResource DarkCalendarButtonStyle}"/>
+            <Setter Property="CalendarItemStyle" Value="{StaticResource DarkCalendarItemStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Calendar">
+                        <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                            <CalendarItem x:Name="PART_CalendarItem" Style="{TemplateBinding CalendarItemStyle}"/>
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkDatePickerTextBoxStyle" TargetType="DatePickerTextBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePickerTextBox">
+                        <Grid Background="Transparent">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="10,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="Watermark" Text="дд.мм.рррр" Foreground="#666666" FontSize="12"
+                                       Margin="12,0,4,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Watermark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkDatePickerStyle" TargetType="DatePicker">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#252525"/>
+            <Setter Property="BorderBrush" Value="#333333"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CalendarStyle" Value="{StaticResource DarkCalendarStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Border x:Name="DpBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <Grid x:Name="PART_Root">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="32"/>
+                                </Grid.ColumnDefinitions>
+
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0"
+                                                   Style="{StaticResource DarkDatePickerTextBoxStyle}"
+                                                   Focusable="{TemplateBinding Focusable}"/>
+
+                                <Button x:Name="PART_Button" Grid.Column="1" Cursor="Hand" Focusable="False">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent" CornerRadius="0,8,8,0">
+                                                <Path x:Name="CalIcon" Width="15" Height="15" Stretch="Uniform"
+                                                      Fill="#888888" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="CalIcon" Property="Fill" Value="#00ADEF"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
+                                       PlacementTarget="{Binding ElementName=DpBorder}"
+                                       VerticalOffset="4" StaysOpen="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="DpBorder" Property="BorderBrush" Value="#555555"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="DpBorder" Property="BorderBrush" Value="#00ADEF"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="DpBorder" Property="BorderBrush" Value="#00ADEF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AdminPillBtnStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#252525"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" CornerRadius="16" Background="{TemplateBinding Background}" Padding="14,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AuditDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#1B1B1B"/>
+            <Setter Property="Foreground" Value="#888888"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="BorderBrush" Value="#2E2E2E"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+
+        <Style x:Key="AuditDataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="Background" Value="#1E1E1E"/>
+            <Setter Property="Foreground" Value="#EAEAEA"/>
+            <Setter Property="BorderBrush" Value="#2A2A2A"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Style.Triggers>
+                <Trigger Property="AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#222222"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#292F36"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#1F3240"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AuditDataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="ModernRedButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -260,6 +633,7 @@
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="rbTabGames" Content="КАТАЛОГ ІГОР" Style="{StaticResource AdminTabStyle}" IsChecked="True" Checked="Tab_Checked"/>
                     <RadioButton x:Name="rbTabUsers" Content="КОРИСТУВАЧІ" Style="{StaticResource AdminTabStyle}" Checked="Tab_Checked"/>
+                    <RadioButton x:Name="rbTabAuditLogs" Content="АУДИТ ЛОГІВ" Style="{StaticResource AdminTabStyle}" Checked="Tab_Checked"/>
                 </StackPanel>
 
                 <Border x:Name="AdminSlidingIndicator" Height="3" Background="#00ADEF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="0">
@@ -656,6 +1030,179 @@
                     </ListBox.ItemContainerStyle>
 
                 </ListBox>
+            </Grid>
+        </Grid>
+
+        <!-- ВКЛАДКА 3: АУДИТ ЛОГІВ -->
+        <Grid x:Name="AuditLogsContainer" Grid.Row="1" Visibility="Collapsed" Margin="25,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка вкладки аудиту -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="АУДИТ ЛОГІВ" Foreground="White" FontSize="24" FontWeight="Bold"/>
+                    <TextBlock x:Name="txtAuditTotalBadge" Text="(0)" Foreground="#00ADEF" FontSize="19" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="10,2,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="btnExportAuditCsv" Content="Експорт CSV" Height="36" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnExportAuditCsv_Click" Margin="0,0,10,0"/>
+                    <Button Content="↻ Оновити" Height="36" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnRefreshAuditLogs_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Панель фільтрів -->
+            <Border Grid.Row="1" Background="#1B1B1B" CornerRadius="10" BorderBrush="#2E2E2E" BorderThickness="1"
+                    Padding="14,12" Margin="0,0,0,16">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Пошук по деталях / нікнейму -->
+                    <StackPanel Margin="0,0,12,6">
+                        <TextBlock Text="ПОШУК" Foreground="#777777" FontSize="10" FontWeight="Bold" Margin="2,0,0,4"/>
+                        <TextBox x:Name="txtAuditSearch" Width="220" Height="36"
+                                 Style="{StaticResource ModernInputStyle}" Padding="10,0"
+                                 KeyDown="AuditFilter_KeyDown"
+                                 ToolTip="Пошук за деталями, подією або іменем користувача"/>
+                    </StackPanel>
+
+                    <!-- Фільтр UserId -->
+                    <StackPanel Margin="0,0,12,6">
+                        <TextBlock Text="ID ЮЗЕРА" Foreground="#777777" FontSize="10" FontWeight="Bold" Margin="2,0,0,4"/>
+                        <TextBox x:Name="txtAuditUserId" Width="90" Height="36"
+                                 Style="{StaticResource ModernInputStyle}" Padding="10,0"
+                                 KeyDown="AuditFilter_KeyDown"
+                                 ToolTip="Точний числовий ID користувача"/>
+                    </StackPanel>
+
+                    <!-- Фільтр ActionType -->
+                    <StackPanel Margin="0,0,12,6">
+                        <TextBlock Text="ТИП ПОДІЇ" Foreground="#777777" FontSize="10" FontWeight="Bold" Margin="2,0,0,4"/>
+                        <ComboBox x:Name="comboAuditAction" Width="210" Height="36"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
+                                  SelectionChanged="ComboAuditAction_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Діапазон дат -->
+                    <StackPanel Margin="0,0,12,6">
+                        <TextBlock Text="ВІД ДАТИ" Foreground="#777777" FontSize="10" FontWeight="Bold" Margin="2,0,0,4"/>
+                        <DatePicker x:Name="dpAuditFrom" Width="138" Height="36" Language="uk-UA"
+                                    Style="{StaticResource DarkDatePickerStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,0,14,6">
+                        <TextBlock Text="ДО ДАТИ" Foreground="#777777" FontSize="10" FontWeight="Bold" Margin="2,0,0,4"/>
+                        <DatePicker x:Name="dpAuditTo" Width="138" Height="36" Language="uk-UA"
+                                    Style="{StaticResource DarkDatePickerStyle}"/>
+                    </StackPanel>
+
+                    <!-- Кнопки фільтрації -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,14,0,6">
+                        <Button Content="Застосувати" Height="36" Background="#00ADEF"
+                                Style="{StaticResource AdminPillBtnStyle}" Click="BtnApplyAuditFilter_Click" Margin="0,0,8,0"/>
+                        <Button Content="Скинути" Height="36" Background="#2D2D2D"
+                                Style="{StaticResource AdminPillBtnStyle}" Click="BtnResetAuditFilter_Click"/>
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <!-- Таблиця аудит-логів -->
+            <Border Grid.Row="2" Background="#1B1B1B" CornerRadius="10" BorderBrush="#2E2E2E" BorderThickness="1" ClipToBounds="True">
+                <Grid>
+                    <DataGrid x:Name="gridAuditLogs"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserResizeRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="None"
+                              AlternationCount="2"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              RowHeaderWidth="0"
+                              SelectionMode="Single"
+                              ColumnHeaderStyle="{StaticResource AuditDataGridColumnHeaderStyle}"
+                              RowStyle="{StaticResource AuditDataGridRowStyle}"
+                              CellStyle="{StaticResource AuditDataGridCellStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ДАТА І ЧАС" Binding="{Binding TimestampFormatted}" Width="155">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#BBBBBB"/>
+                                        <Setter Property="FontSize" Value="12"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="КОРИСТУВАЧ" Binding="{Binding UserDisplay}" Width="175">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="FontSize" Value="12"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTemplateColumn Header="ТИП ПОДІЇ" Width="220">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#161616" CornerRadius="6" Padding="9,4" HorizontalAlignment="Left"
+                                                BorderBrush="{Binding ActionColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                BorderThickness="1" ToolTip="{Binding ActionType}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="7" Height="7"
+                                                         Fill="{Binding ActionColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                         VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                <TextBlock Text="{Binding ActionDisplayLabel}"
+                                                           Foreground="{Binding ActionColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                           FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="ДЕТАЛІ" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Details}" Foreground="#DDDDDD" FontSize="12"
+                                                   TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock x:Name="txtAuditLoading" Text="Завантаження аудит-логів..." Foreground="#888888" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+
+                    <TextBlock x:Name="txtAuditEmpty" Text="За обраними фільтрами аудит-логів не знайдено." Foreground="#777777" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+
+            <!-- Панель пагінації -->
+            <Grid Grid.Row="3" Margin="0,14,0,0">
+                <TextBlock x:Name="txtAuditRangeInfo" Text="Показано 0 з 0 записів" Foreground="#888888" FontSize="12"
+                           VerticalAlignment="Center"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="btnAuditPrev" Content="Попередня" Height="34" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnAuditPrev_Click" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="txtAuditPageInfo" Text="Сторінка 1 з 1" Foreground="#CCCCCC" FontSize="12"
+                               FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,14,0"/>
+                    <Button x:Name="btnAuditNext" Content="Наступна" Height="34" Background="#252525"
+                            Style="{StaticResource AdminPillBtnStyle}" Click="BtnAuditNext_Click"/>
+                </StackPanel>
             </Grid>
         </Grid>
 
