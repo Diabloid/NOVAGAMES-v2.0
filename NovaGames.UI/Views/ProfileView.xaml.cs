@@ -3,6 +3,7 @@ using Microsoft.Win32; // Для діалогу вибору файлу (ава�
 using NovaGames.Core.Interfaces;
 using NovaGames.Core.Models;
 using NovaGames.Core.Services;
+using NovaGames.UI.Models.DTOs;
 using NovaGames.UI.Services;
 using System.IO; // Для роботи з файлами та MemoryStream
 using System.Windows;
@@ -39,7 +40,15 @@ namespace NovaGames.UI.Views
             {
                 if (rbSettings.IsChecked == true) MoveIndicatorTo(rbSettings);
                 else if (rbSubs.IsChecked == true) MoveIndicatorTo(rbSubs);
-                else if (rbPurchases.IsChecked == true) MoveIndicatorTo(rbPurchases);
+                else if (rbPurchases.IsChecked == true)
+                {
+                    SettingsContentGrid.Visibility = Visibility.Collapsed;
+                    DynamicTabContent.Visibility = Visibility.Visible;
+                    if (_purchasesView == null) _purchasesView = new PurchasesView();
+                    DynamicTabContent.Content = _purchasesView;
+                    _ = _purchasesView.LoadOrdersAsync();
+                    MoveIndicatorTo(rbPurchases);
+                }
             };
 
             // Ловимо переходи між Магазином, Бібліотекою та Профілем
@@ -125,6 +134,124 @@ namespace NovaGames.UI.Views
                 iconEmailVerified.Visibility = Visibility.Visible;
                 btnBindEmail.Content = "ПРИВ'ЯЗАТИ ІНШУ ПОШТУ";
                 btnBindEmail.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#333333"));
+            }
+
+            // 6. Підтягуємо збережені дані доставки
+            SyncDeliveryFieldsFromSession();
+        }
+
+        private void SyncDeliveryFieldsFromSession()
+        {
+            var user = _userSession.CurrentUser;
+            if (user == null || txtRecipientName == null) return;
+
+            txtRecipientName.Text = user.RecipientName ?? string.Empty;
+            txtCity.Text = user.DeliveryCity ?? string.Empty;
+            txtZip.Text = user.DeliveryZipCode ?? string.Empty;
+            txtPostOffice.Text = user.DeliveryPostOffice ?? string.Empty;
+            txtPhone.Text = user.DeliveryPhone ?? string.Empty;
+            txtDeliveryStatus.Visibility = Visibility.Collapsed;
+            UpdateDeliverySaveButtonState();
+        }
+
+        private void DeliveryField_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!IsLoaded) return;
+            if (txtDeliveryStatus != null) txtDeliveryStatus.Visibility = Visibility.Collapsed;
+            UpdateDeliverySaveButtonState();
+        }
+
+        private void UpdateDeliverySaveButtonState()
+        {
+            if (btnSaveDelivery == null) return;
+            var user = _userSession.CurrentUser;
+            if (user == null)
+            {
+                btnSaveDelivery.IsEnabled = false;
+                return;
+            }
+
+            string currentName = txtRecipientName.Text?.Trim() ?? string.Empty;
+            string currentCity = txtCity.Text?.Trim() ?? string.Empty;
+            string currentZip = txtZip.Text?.Trim() ?? string.Empty;
+            string currentOffice = txtPostOffice.Text?.Trim() ?? string.Empty;
+            string currentPhone = txtPhone.Text?.Trim() ?? string.Empty;
+
+            bool hasChanges =
+                !string.Equals(currentName, user.RecipientName ?? string.Empty, StringComparison.Ordinal) ||
+                !string.Equals(currentCity, user.DeliveryCity ?? string.Empty, StringComparison.Ordinal) ||
+                !string.Equals(currentZip, user.DeliveryZipCode ?? string.Empty, StringComparison.Ordinal) ||
+                !string.Equals(currentOffice, user.DeliveryPostOffice ?? string.Empty, StringComparison.Ordinal) ||
+                !string.Equals(currentPhone, user.DeliveryPhone ?? string.Empty, StringComparison.Ordinal);
+
+            btnSaveDelivery.IsEnabled = hasChanges;
+        }
+
+        private async void BtnSaveDelivery_Click(object sender, RoutedEventArgs e)
+        {
+            var user = _userSession.CurrentUser;
+            if (user == null) return;
+
+            btnSaveDelivery.IsEnabled = false;
+            btnSaveDelivery.Content = "ЗБЕРЕЖЕННЯ...";
+            txtDeliveryStatus.Visibility = Visibility.Collapsed;
+
+            try
+            {
+                var request = new UpdateDeliveryProfileRequest
+                {
+                    RecipientName = txtRecipientName.Text?.Trim(),
+                    DeliveryCity = txtCity.Text?.Trim(),
+                    DeliveryZipCode = txtZip.Text?.Trim(),
+                    DeliveryPostOffice = txtPostOffice.Text?.Trim(),
+                    DeliveryPhone = txtPhone.Text?.Trim()
+                };
+
+                bool success = await _userService.UpdateDeliveryInfoAsync(user.Id, request);
+                if (success)
+                {
+                    user.RecipientName = string.IsNullOrWhiteSpace(request.RecipientName) ? null : request.RecipientName;
+                    user.DeliveryCity = string.IsNullOrWhiteSpace(request.DeliveryCity) ? null : request.DeliveryCity;
+                    user.DeliveryZipCode = string.IsNullOrWhiteSpace(request.DeliveryZipCode) ? null : request.DeliveryZipCode;
+                    user.DeliveryPostOffice = string.IsNullOrWhiteSpace(request.DeliveryPostOffice) ? null : request.DeliveryPostOffice;
+                    user.DeliveryPhone = string.IsNullOrWhiteSpace(request.DeliveryPhone) ? null : request.DeliveryPhone;
+
+                    txtDeliveryStatus.Text = "Дані доставки збережено";
+                    txtDeliveryStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00D26A"));
+                    txtDeliveryStatus.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    txtDeliveryStatus.Text = "Не вдалося зберегти дані";
+                    txtDeliveryStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5555"));
+                    txtDeliveryStatus.Visibility = Visibility.Visible;
+                }
+            }
+            catch (Exception ex)
+            {
+                _ = _logger?.LogAsync($"Помилка збереження даних доставки: {ex.Message}", LogType.ERROR);
+                txtDeliveryStatus.Text = "Помилка з'єднання";
+                txtDeliveryStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF5555"));
+                txtDeliveryStatus.Visibility = Visibility.Visible;
+            }
+            finally
+            {
+                btnSaveDelivery.Content = "ЗБЕРЕГТИ ДАНІ ДОСТАВКИ";
+                UpdateDeliverySaveButtonState();
+            }
+        }
+
+        public void OpenPurchasesTab()
+        {
+            rbPurchases.IsChecked = true;
+            if (IsLoaded)
+            {
+                SettingsContentGrid.Visibility = Visibility.Collapsed;
+                DynamicTabContent.Visibility = Visibility.Visible;
+                if (_purchasesView == null) _purchasesView = new PurchasesView();
+                DynamicTabContent.Content = _purchasesView;
+                _ = _purchasesView.LoadOrdersAsync();
+                MoveIndicatorTo(rbPurchases);
             }
         }
 
@@ -280,6 +407,7 @@ namespace NovaGames.UI.Views
                 // Показуємо налаштування, ховаємо інші вкладки
                 if (SettingsContentGrid != null) SettingsContentGrid.Visibility = Visibility.Visible;
                 if (DynamicTabContent != null) DynamicTabContent.Visibility = Visibility.Collapsed;
+                SyncDeliveryFieldsFromSession();
             }
             else if (selectedTab == rbSubs)
             {
@@ -298,6 +426,7 @@ namespace NovaGames.UI.Views
 
                 if (_purchasesView == null) _purchasesView = new PurchasesView();
                 DynamicTabContent.Content = _purchasesView;
+                _ = _purchasesView.LoadOrdersAsync();
             }
         }
 

@@ -41,11 +41,14 @@ namespace NovaGames.UI.Models.DTOs
         public int Quantity { get; set; }
 
         [JsonIgnore]
+        public string? DisplayImagePath => string.IsNullOrWhiteSpace(ImagePath) ? null : ImagePath;
+
+        [JsonIgnore]
         public string TypeBadgeText => ProductType switch
         {
-            "Physical" => "📦 МЕРЧ / ФІЗИЧНЕ",
-            "Subscription" => "⭐ ПІДПИСКА",
-            _ => "🎮 ЦИФРОВА ГРА"
+            "Physical" => "ФІЗИЧНЕ ВИДАННЯ / МЕРЧ",
+            "Subscription" => "ПІДПИСКА",
+            _ => "ЦИФРОВА ГРА"
         };
     }
 
@@ -69,7 +72,15 @@ namespace NovaGames.UI.Models.DTOs
         public bool NeedsAddress => Status == ShippingStatus.AwaitingAddress;
 
         [JsonIgnore]
+        public bool CanEditAddress => Status == ShippingStatus.Processing;
+
+        [JsonIgnore]
         public bool CanSimulateNextStep => Status == ShippingStatus.Processing || Status == ShippingStatus.Shipped;
+
+        [JsonIgnore]
+        public string SimulateButtonText => Status == ShippingStatus.Processing
+            ? "Симулювати відправку"
+            : "Симулювати прибуття у відділення";
 
         [JsonIgnore]
         public bool CanConfirmReceipt => Status == ShippingStatus.Delivered;
@@ -78,14 +89,43 @@ namespace NovaGames.UI.Models.DTOs
         public bool HasTrackingNumber => !string.IsNullOrWhiteSpace(TrackingNumber);
 
         [JsonIgnore]
+        public bool HasAddressSummary => !string.IsNullOrWhiteSpace(City) || !string.IsNullOrWhiteSpace(PostOfficeAddress);
+
+        [JsonIgnore]
+        public string DeliveryAddressSummary =>
+            $"{RecipientName} ({RecipientPhone}) • {City}, {PostOfficeAddress}" +
+            (string.IsNullOrWhiteSpace(ZipCode) ? string.Empty : $", {ZipCode}");
+
+        // Кольори для 4-етапної візуальної шкали доставки
+        [JsonIgnore]
+        public string Step1ColorHex => Status >= ShippingStatus.Processing ? "#00ADEF" : "#333333";
+
+        [JsonIgnore]
+        public string Step2ColorHex => Status >= ShippingStatus.Shipped ? "#00ADEF" : "#333333";
+
+        [JsonIgnore]
+        public string Step3ColorHex => Status >= ShippingStatus.Delivered ? "#00D26A" : "#333333";
+
+        [JsonIgnore]
+        public string Step4ColorHex => Status switch
+        {
+            ShippingStatus.Received => "#00D26A",
+            ShippingStatus.Declined => "#FF5555",
+            _ => "#333333"
+        };
+
+        [JsonIgnore]
+        public string Step4Label => Status == ShippingStatus.Declined ? "Відмова" : "Отримано";
+
+        [JsonIgnore]
         public string StatusBadgeText => Status switch
         {
-            ShippingStatus.AwaitingAddress => "🟠 Введіть дані доставки",
-            ShippingStatus.Processing => "🟡 Обробляється",
-            ShippingStatus.Shipped => "🔵 Відправлено / В дорозі",
-            ShippingStatus.Delivered => "🟢 Прибуло у відділення",
-            ShippingStatus.Received => "⚪ Отримано",
-            ShippingStatus.Declined => "🔴 Відмова / Не забрав",
+            ShippingStatus.AwaitingAddress => "Очікує дані доставки",
+            ShippingStatus.Processing => "Обробляється",
+            ShippingStatus.Shipped => "Відправлено / В дорозі",
+            ShippingStatus.Delivered => "Прибуло у відділення",
+            ShippingStatus.Received => "Отримано",
+            ShippingStatus.Declined => "Відмова / Не забрав",
             _ => Status.ToString()
         };
 
@@ -114,11 +154,14 @@ namespace NovaGames.UI.Models.DTOs
         public ShippingDetailResponseDto? ShippingDetail { get; set; }
 
         [JsonIgnore]
+        public bool HasShippingDetail => ShippingDetail != null;
+
+        [JsonIgnore]
         public DateTime OrderDateLocal => OrderDate.Kind == DateTimeKind.Utc ? OrderDate.ToLocalTime() : OrderDate;
 
         [JsonIgnore]
         public string PaymentMethodLabel => PaymentMethod.Equals("Card", StringComparison.OrdinalIgnoreCase)
-            ? "💳 Банківська картка (Stripe)"
-            : "👛 Гаманець NovaGames";
+            ? "Банківська картка (Stripe)"
+            : "Гаманець NovaGames";
     }
 }

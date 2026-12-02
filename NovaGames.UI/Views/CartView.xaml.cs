@@ -200,6 +200,9 @@ namespace NovaGames.UI.Views
                     // Отримуємо посилання на головне вікно
                     var mainWindow = Window.GetWindow(this) as MainWindow;
 
+                    bool boughtPhysical = CartItems.Any(g => g is PhysicalGame);
+                    bool boughtDigital = CartItems.Any(g => g is DigitalGame);
+
                     // Якщо оплата була з гаманця - оновлюємо баланс сесії ТА В ІНТЕРФЕЙСІ (Хідері)
                     if (request.PaymentMethod == "Wallet")
                     {
@@ -214,16 +217,37 @@ namespace NovaGames.UI.Views
                     panelEmptyCart.Visibility = Visibility.Visible;
                     gridCartContent.Visibility = Visibility.Collapsed;
 
-                    string msg = request.PaymentMethod == "Wallet"
-                        ? $"Ігри успішно придбано!\nВаш новий баланс: {data.NewBalance:N2} ₴"
-                        : "Оплата через шлюз Stripe успішна!\nКошти переказано на рахунок NovaGames.";
+                    string paymentLine = request.PaymentMethod == "Wallet"
+                        ? $"Ваш новий баланс: {data.NewBalance:N2} ₴"
+                        : "Оплата через шлюз Stripe успішна!";
 
-                    var successDialog = new ConfirmWindow("УСПІШНА ПОКУПКА", msg, "В БІБЛІОТЕКУ", "", false, "#00ADEF", "ModernButtonStyle")
+                    string msg;
+                    string actionBtnText;
+
+                    if (boughtPhysical && !boughtDigital)
+                    {
+                        msg = $"Фізичний товар успішно придбано!\n{paymentLine}\n\nПерейдіть у «Мої покупки», щоб перевірити або вказати дані доставки та відстежити ТТН.";
+                        actionBtnText = "ДО МОЇХ ПОКУПОК";
+                    }
+                    else if (boughtPhysical && boughtDigital)
+                    {
+                        msg = $"Замовлення успішно оформлено!\n{paymentLine}\n\nЦифрові ігри додано в бібліотеку, а доставку фізичного мерчу можна налаштувати в розділі «Мої покупки».";
+                        actionBtnText = "ДО МОЇХ ПОКУПОК";
+                    }
+                    else
+                    {
+                        msg = $"Ігри успішно придбано!\n{paymentLine}";
+                        actionBtnText = "В БІБЛІОТЕКУ";
+                    }
+
+                    var successDialog = new ConfirmWindow("УСПІШНА ПОКУПКА", msg, actionBtnText, "", false, "#00ADEF", "ModernButtonStyle")
                     { Owner = Window.GetWindow(this) };
                     successDialog.ShowDialog();
 
-                    // Переходимо в бібліотеку
-                    mainWindow?.NavigateToLibrary();
+                    if (boughtPhysical)
+                        mainWindow?.NavigateToPurchases();
+                    else
+                        mainWindow?.NavigateToLibrary();
                 }
                 else
                 {

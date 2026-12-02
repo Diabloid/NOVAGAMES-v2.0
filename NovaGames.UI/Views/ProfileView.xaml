@@ -171,19 +171,34 @@
 
                                 <Separator Background="#333333" Margin="0,10,0,30"/>
 
-                                <TextBlock Text="ДЕТАЛІ ДОСТАВКИ" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,20"/>
+                                <TextBlock Text="ДЕТАЛІ ДОСТАВКИ ЗА ЗАМОВЧУВАННЯМ (ДЛЯ МЕРЧУ)" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,15"/>
+
+                                <TextBlock Text="ПІБ ОТРИМУВАЧА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
+                                <TextBox x:Name="txtRecipientName" Height="40" Width="400" HorizontalAlignment="Left" Margin="0,0,0,15" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: Сафрюк Іван Іванович" TextChanged="DeliveryField_TextChanged"/>
+
                                 <UniformGrid Columns="2" Margin="0,0,0,15" Width="400" HorizontalAlignment="Left">
                                     <StackPanel Margin="0,0,10,0">
                                         <TextBlock Text="МІСТО" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                        <TextBox x:Name="txtCity" Height="40" Style="{StaticResource ModernInputStyle}"/>
+                                        <TextBox x:Name="txtCity" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="DeliveryField_TextChanged"/>
                                     </StackPanel>
                                     <StackPanel Margin="10,0,0,0">
                                         <TextBlock Text="ПОШТОВИЙ ІНДЕКС" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                        <TextBox x:Name="txtZip" Height="40" Style="{StaticResource ModernInputStyle}"/>
+                                        <TextBox x:Name="txtZip" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="DeliveryField_TextChanged"/>
                                     </StackPanel>
                                 </UniformGrid>
+
+                                <TextBlock Text="ВІДДІЛЕННЯ ПОШТИ / АДРЕСА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
+                                <TextBox x:Name="txtPostOffice" Height="40" Width="400" HorizontalAlignment="Left" Margin="0,0,0,15" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: Нова Пошта №5" TextChanged="DeliveryField_TextChanged"/>
+
                                 <TextBlock Text="НОМЕР ТЕЛЕФОНУ" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                <TextBox x:Name="txtPhone" Height="40" Margin="0,0,0,40" Width="400" HorizontalAlignment="Left" Style="{StaticResource ModernInputStyle}"/>
+                                <TextBox x:Name="txtPhone" Height="40" Margin="0,0,0,18" Width="400" HorizontalAlignment="Left" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: +380991234567" TextChanged="DeliveryField_TextChanged"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,35">
+                                    <Button x:Name="btnSaveDelivery" Content="ЗБЕРЕГТИ ДАНІ ДОСТАВКИ" Width="230" Height="38" IsEnabled="False" Style="{StaticResource ModernButtonStyle}" Click="BtnSaveDelivery_Click"/>
+                                    <TextBlock x:Name="txtDeliveryStatus" Text="" Foreground="#00D26A" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="15,0,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+
+                                <Separator Background="#333333" Margin="0,0,0,30"/>
 
                                 <Button Content="ВИЙТИ З АКАУНТА" Width="200" Height="45" Style="{StaticResource ModernRedButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,50" Click="BtnLogout_Click"/>
 

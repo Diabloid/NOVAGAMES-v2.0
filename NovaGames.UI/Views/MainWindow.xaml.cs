@@ -333,6 +333,21 @@ namespace NovaGames.UI
             SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, hideAnim);
         }
 
+        public void NavigateToPurchases()
+        {
+            if (_profileView == null) { _profileView = new ProfileView(); }
+            MainContent.Content = _profileView;
+            _profileView.OpenPurchasesTab();
+
+            btnNavStore.IsChecked = false;
+            btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
+            btnNavAdmin.IsChecked = false;
+
+            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+            SlidingIndicator.Width = 0;
+        }
+
         // --- ЛОГІКА ТРЕЮ ---
 
         private void Tray_Restore_Click(object sender, RoutedEventArgs e)

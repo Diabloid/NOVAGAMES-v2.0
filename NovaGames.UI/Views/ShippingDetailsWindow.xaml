@@ -1,0 +1,82 @@
+<Window x:Class="NovaGames.UI.Views.ShippingDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Дані доставки" Width="490" MinHeight="490" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="Transparent" AllowsTransparency="True" ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style x:Key="DialogCancelButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" CornerRadius="20" Background="#333333">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#444444"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#181818" BorderBrush="#333333" BorderThickness="1" CornerRadius="15" Margin="10" Padding="24">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="5" Opacity="0.6"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <TextBlock x:Name="txtHeader" Text="ДАНІ ДОСТАВКИ ЗАМОВЛЕННЯ" Foreground="#00ADEF" FontSize="17" FontWeight="ExtraBold" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="txtOrderSub" Text="Замовлення #0" Foreground="#AAAAAA" FontSize="13" HorizontalAlignment="Center" Margin="0,4,0,18"/>
+
+            <TextBlock Text="ПІБ ОТРИМУВАЧА *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+            <TextBox x:Name="txtRecipientName" Height="38" Margin="0,0,0,12" MaxLength="150"/>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="140"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="МІСТО *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                    <TextBox x:Name="txtCity" Height="38" MaxLength="100"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="ІНДЕКС" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                    <TextBox x:Name="txtZipCode" Height="38" MaxLength="20"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="ВІДДІЛЕННЯ ПОШТИ / АДРЕСА *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+            <TextBox x:Name="txtPostOffice" Height="38" Margin="0,0,0,12" MaxLength="250" ToolTip="Наприклад: Нова Пошта №5"/>
+
+            <TextBlock Text="НОМЕР ТЕЛЕФОНУ *" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+            <TextBox x:Name="txtPhone" Height="38" Margin="0,0,0,14" MaxLength="40" ToolTip="Наприклад: +380991234567"/>
+
+            <CheckBox x:Name="chkSaveToProfile" Content="Зберегти ці дані у профілі для майбутніх покупок"
+                      IsChecked="True" Style="{StaticResource NovaCheckBoxStyle}" FontSize="12" Margin="2,0,0,12"/>
+
+            <TextBlock x:Name="txtValidationError" Text="" Foreground="#FF5555" FontSize="12" TextWrapping="Wrap" Margin="2,0,0,12" Visibility="Collapsed"/>
+
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Content="СКАСУВАТИ" IsCancel="True" Height="40" Style="{StaticResource DialogCancelButtonStyle}" Click="BtnCancel_Click"/>
+                <Button Grid.Column="2" Content="ЗБЕРЕГТИ ТА ОФОРМИТИ" IsDefault="True" Height="40" Style="{StaticResource ModernButtonStyle}" Click="BtnSave_Click"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>
