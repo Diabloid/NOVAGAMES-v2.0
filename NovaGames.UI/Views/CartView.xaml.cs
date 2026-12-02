@@ -202,6 +202,7 @@ namespace NovaGames.UI.Views
 
                     bool boughtPhysical = CartItems.Any(g => g is PhysicalGame);
                     bool boughtDigital = CartItems.Any(g => g is DigitalGame);
+                    bool boughtSubscription = CartItems.Any(g => g is SubscriptionGame);
 
                     // Якщо оплата була з гаманця - оновлюємо баланс сесії ТА В ІНТЕРФЕЙСІ (Хідері)
                     if (request.PaymentMethod == "Wallet")
@@ -224,15 +225,25 @@ namespace NovaGames.UI.Views
                     string msg;
                     string actionBtnText;
 
-                    if (boughtPhysical && !boughtDigital)
+                    if (boughtPhysical && !boughtDigital && !boughtSubscription)
                     {
                         msg = $"Фізичний товар успішно придбано!\n{paymentLine}\n\nПерейдіть у «Мої покупки», щоб перевірити або вказати дані доставки та відстежити ТТН.";
                         actionBtnText = "ДО МОЇХ ПОКУПОК";
                     }
-                    else if (boughtPhysical && boughtDigital)
+                    else if (boughtPhysical)
                     {
-                        msg = $"Замовлення успішно оформлено!\n{paymentLine}\n\nЦифрові ігри додано в бібліотеку, а доставку фізичного мерчу можна налаштувати в розділі «Мої покупки».";
+                        msg = $"Замовлення успішно оформлено!\n{paymentLine}\n\nЦифрові ігри та підписку активовано, а доставку фізичного мерчу можна налаштувати в розділі «Мої покупки».";
                         actionBtnText = "ДО МОЇХ ПОКУПОК";
+                    }
+                    else if (boughtSubscription && !boughtDigital)
+                    {
+                        msg = $"Підписку Nova Pass успішно активовано!\n{paymentLine}\n\nІгри з каталогу підписки вже відкрито у вашій бібліотеці.";
+                        actionBtnText = "ДО ПІДПИСОК";
+                    }
+                    else if (boughtSubscription && boughtDigital)
+                    {
+                        msg = $"Ігри та підписку Nova Pass успішно оформлено!\n{paymentLine}\n\nУсі придбані ігри та каталог підписки вже доступні в бібліотеці.";
+                        actionBtnText = "В БІБЛІОТЕКУ";
                     }
                     else
                     {
@@ -246,6 +257,8 @@ namespace NovaGames.UI.Views
 
                     if (boughtPhysical)
                         mainWindow?.NavigateToPurchases();
+                    else if (boughtSubscription && !boughtDigital)
+                        mainWindow?.NavigateToSubscriptions();
                     else
                         mainWindow?.NavigateToLibrary();
                 }

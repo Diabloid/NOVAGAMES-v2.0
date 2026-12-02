@@ -39,7 +39,15 @@ namespace NovaGames.UI.Views
             this.Loaded += (s, e) =>
             {
                 if (rbSettings.IsChecked == true) MoveIndicatorTo(rbSettings);
-                else if (rbSubs.IsChecked == true) MoveIndicatorTo(rbSubs);
+                else if (rbSubs.IsChecked == true)
+                {
+                    SettingsContentGrid.Visibility = Visibility.Collapsed;
+                    DynamicTabContent.Visibility = Visibility.Visible;
+                    if (_subsView == null) _subsView = new SubscriptionsView();
+                    DynamicTabContent.Content = _subsView;
+                    _ = _subsView.LoadSubscriptionsAsync();
+                    MoveIndicatorTo(rbSubs);
+                }
                 else if (rbPurchases.IsChecked == true)
                 {
                     SettingsContentGrid.Visibility = Visibility.Collapsed;
@@ -255,6 +263,20 @@ namespace NovaGames.UI.Views
             }
         }
 
+        public void OpenSubscriptionsTab()
+        {
+            rbSubs.IsChecked = true;
+            if (IsLoaded)
+            {
+                SettingsContentGrid.Visibility = Visibility.Collapsed;
+                DynamicTabContent.Visibility = Visibility.Visible;
+                if (_subsView == null) _subsView = new SubscriptionsView();
+                DynamicTabContent.Content = _subsView;
+                _ = _subsView.LoadSubscriptionsAsync();
+                MoveIndicatorTo(rbSubs);
+            }
+        }
+
         // Допоміжний метод: Конвертує Base64 у картинку для UI
         private void LoadProfileAvatarImage(string avatarData)
         {
@@ -417,6 +439,7 @@ namespace NovaGames.UI.Views
 
                 if (_subsView == null) _subsView = new SubscriptionsView();
                 DynamicTabContent.Content = _subsView;
+                _ = _subsView.LoadSubscriptionsAsync();
             }
             else if (selectedTab == rbPurchases)
             {
@@ -721,7 +744,8 @@ namespace NovaGames.UI.Views
 
             if (dialog.ShowDialog() == true)
             {
-                // 1. Очищаємо сесію
+                // 1. Очищаємо сесію та кеш кошика
+                App.AppHost!.Services.GetRequiredService<CartApiService>().ClearLocalState();
                 _userSession.CurrentUser = null;
                 _userSession.Token = null;
                 _userSession.RefreshToken = null;

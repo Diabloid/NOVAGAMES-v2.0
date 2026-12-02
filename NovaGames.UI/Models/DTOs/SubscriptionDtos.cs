@@ -75,6 +75,72 @@ namespace NovaGames.UI.Models.DTOs
         public string DaysRemainingLabel => IsCurrentlyActive
             ? $"Залишилось: {DaysRemaining} дн. (до {EndDateLocal:dd.MM.yyyy})"
             : $"Завершилась {EndDateLocal:dd.MM.yyyy}";
+
+        [JsonIgnore]
+        public string PeriodLabel => $"{StartDateLocal:dd.MM.yyyy} — {EndDateLocal:dd.MM.yyyy}";
+
+        [JsonIgnore]
+        public string DurationLabel => DurationMonths == 1 ? "1 міс." : $"{DurationMonths} міс.";
+
+        [JsonIgnore]
+        public string CatalogScopeLabel => IncludesAllDigitalGames ? "Весь цифровий каталог" : "Вибраний пул ігор";
+
+        [JsonIgnore]
+        public string AutoRenewStatusLabel => AutoRenew ? "Увімкнено" : "Вимкнено";
+
+        [JsonIgnore]
+        public string AutoRenewStatusColorHex => AutoRenew ? "#00D26A" : "#888888";
+
+        [JsonIgnore]
+        public bool CanToggleAutoRenew => IsCurrentlyActive;
+
+        [JsonIgnore]
+        public bool CanSimulateExpire => IsCurrentlyActive;
+
+        [JsonIgnore]
+        public string RenewButtonText => IsCurrentlyActive ? "Подовжити завчасно" : "Поновити підписку";
+
+        [JsonIgnore]
+        public bool HasIncludedGames => IncludedGames != null && IncludedGames.Count > 0;
+
+        [JsonIgnore]
+        public string IncludedGamesHeader => $"ІГРИ В ПІДПИСЦІ ({IncludedGames?.Count ?? 0})";
+
+        [JsonIgnore]
+        public string LastPaymentStatusLabel
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(LastPaymentStatus))
+                    return "Оплачено";
+
+                string code = LastPaymentStatus.Trim();
+
+                if (code.Equals("Expired", StringComparison.OrdinalIgnoreCase))
+                    return "Термін дії завершився";
+                if (code.Equals("Paid_Wallet", StringComparison.OrdinalIgnoreCase))
+                    return "Оплачено з гаманця";
+                if (code.StartsWith("Stripe_Txn_", StringComparison.OrdinalIgnoreCase))
+                    return "Оплачено карткою";
+                if (code.Equals("Renew_Wallet", StringComparison.OrdinalIgnoreCase))
+                    return "Поновлено з гаманця";
+                if (code.StartsWith("Renew_Stripe_", StringComparison.OrdinalIgnoreCase))
+                    return "Поновлено карткою";
+                if (code.Equals("AutoRenew_Wallet", StringComparison.OrdinalIgnoreCase))
+                    return "Автоподовжено з гаманця";
+                if (code.StartsWith("AutoRenew_Stripe_", StringComparison.OrdinalIgnoreCase))
+                    return "Автоподовжено карткою";
+                if (code.Equals("RenewalFailed_InsufficientFunds", StringComparison.OrdinalIgnoreCase))
+                    return "Недостатньо коштів на балансі";
+                if (code.StartsWith("RenewalFailed_Stripe", StringComparison.OrdinalIgnoreCase))
+                    return "Не вдалося списати з картки";
+                if (code.Equals("Paid", StringComparison.OrdinalIgnoreCase) ||
+                    code.Equals("Completed", StringComparison.OrdinalIgnoreCase))
+                    return "Оплачено";
+
+                return code;
+            }
+        }
     }
 
     public class RenewSubscriptionRequest

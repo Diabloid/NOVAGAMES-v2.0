@@ -55,10 +55,11 @@ namespace NovaGames.UI
                         client.BaseAddress = new Uri(GetApiBase(sp));
                     }).AddHttpMessageHandler<AuthHeaderHandler>();
 
-                    services.AddHttpClient<CartApiService>((sp, client) =>
+                    services.AddHttpClient(CartApiService.HttpClientName, (sp, client) =>
                     {
                         client.BaseAddress = new Uri(GetApiBase(sp));
                     }).AddHttpMessageHandler<AuthHeaderHandler>();
+                    services.AddSingleton<CartApiService>();
 
                     services.AddHttpClient<ModerationApiService>((sp, client) =>
                     {

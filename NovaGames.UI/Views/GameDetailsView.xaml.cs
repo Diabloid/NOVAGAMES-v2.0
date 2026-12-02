@@ -60,7 +60,8 @@ namespace NovaGames.UI.Views
                 HighlightStars(0);
 
                 var libraryGames = await _userApiService.GetLibraryGamesAsync();
-                currentGame.IsOwned = libraryGames.Any(g => g.Id == currentGame.Id);
+                // Ігри, отримані лише за підпискою, все одно можна придбати назавжди
+                currentGame.IsOwned = libraryGames.Any(g => g.Id == currentGame.Id && !g.IsFromSubscription);
 
                 UpdateMuteUiState();
                 await LoadReviewsAsync(currentGame.Id);

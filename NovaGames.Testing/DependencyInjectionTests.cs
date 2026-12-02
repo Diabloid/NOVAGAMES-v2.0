@@ -59,10 +59,11 @@ namespace NovaGames.Testing
                 client.BaseAddress = new Uri(GetApiBase(sp));
             }).AddHttpMessageHandler<AuthHeaderHandler>();
 
-            services.AddHttpClient<CartApiService>((sp, client) =>
+            services.AddHttpClient(CartApiService.HttpClientName, (sp, client) =>
             {
                 client.BaseAddress = new Uri(GetApiBase(sp));
             }).AddHttpMessageHandler<AuthHeaderHandler>();
+            services.AddSingleton<CartApiService>();
 
             services.AddHttpClient<ModerationApiService>((sp, client) =>
             {
@@ -125,6 +126,15 @@ namespace NovaGames.Testing
         {
             var vm = _serviceProvider.GetRequiredService(viewModelType);
             Assert.NotNull(vm);
+        }
+
+        [Fact]
+        public void CartApiService_IsSingleton_SoCartEventsAreSharedAcrossViews()
+        {
+            var first = _serviceProvider.GetRequiredService<CartApiService>();
+            var second = _serviceProvider.GetRequiredService<CartApiService>();
+
+            Assert.Same(first, second);
         }
     }
 }

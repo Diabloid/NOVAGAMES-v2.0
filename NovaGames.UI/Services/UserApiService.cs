@@ -243,6 +243,12 @@ namespace NovaGames.UI.Services
         public bool IsFromSubscription { get; set; } = false;
         public bool IsSubscriptionLocked { get; set; } = false;
 
+        public string SubscriptionListBadgeText => IsSubscriptionLocked ? "ЗАБЛ." : "PASS";
+        public string SubscriptionBadgeColorHex => IsSubscriptionLocked ? "#FF5555" : "#00ADEF";
+        public string SubscriptionHeroBadgeText => IsSubscriptionLocked
+            ? "NOVA PASS • ПІДПИСКА ЗАВЕРШИЛАСЬ"
+            : "NOVA PASS • ДОСТУП ПО ПІДПИСЦІ";
+
         public string DisplayPlaytime
         {
             get

@@ -417,6 +417,10 @@
 
                             <CheckBox x:Name="chkAutoRenew" Content="АВТОМАТИЧНЕ ПОДОВЖЕННЯ" 
                                   Style="{StaticResource NovaCheckBoxStyle}"
+                                  Foreground="White" FontWeight="Bold" FontSize="12" Margin="5,0,0,10"/>
+
+                            <CheckBox x:Name="chkIncludesAllDigitalGames" Content="ВКЛЮЧАЄ ВСІ ЦИФРОВІ ІГРИ КАТАЛОГУ" 
+                                  Style="{StaticResource NovaCheckBoxStyle}" IsChecked="True"
                                   Foreground="White" FontWeight="Bold" FontSize="12" Margin="5,0,0,15"/>
                         </StackPanel>
 

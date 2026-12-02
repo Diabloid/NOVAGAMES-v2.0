@@ -88,6 +88,7 @@ namespace NovaGames.UI.Views
         {
             try
             {
+                int? previouslySelectedId = SelectedGame?.Id;
                 var games = await _userApiService.GetLibraryGamesAsync();
 
                 LibraryGames.Clear();
@@ -118,6 +119,10 @@ namespace NovaGames.UI.Views
                     PerformSelection(_pendingGameIdToSelect.Value);
                     _pendingGameIdToSelect = null; // Скидаємо, щоб не виділялося при наступних оновленнях
                 }
+                else if (previouslySelectedId.HasValue)
+                {
+                    PerformSelection(previouslySelectedId.Value);
+                }
             }
             catch (Exception ex)
             {
@@ -133,7 +138,8 @@ namespace NovaGames.UI.Views
             Downloading,
             ReadyToPlay,
             Running,
-            UpdateAvailable
+            UpdateAvailable,
+            SubscriptionLocked
         }
 
         private LibraryGameDto? _selectedGame;
@@ -469,9 +475,17 @@ namespace NovaGames.UI.Views
             {
                 SelectedGame = selected;
 
-                // ДИНАМІЧНА ПЕРЕВІРКА ВСТАНОВЛЕННЯ ЧЕРЕЗ ФАЙЛОВУ СИСТЕМУ
-                bool isLocallyInstalled = _installerService.IsGameInstalled(selected.Title);
-                CurrentInstallState = isLocallyInstalled ? GameInstallState.ReadyToPlay : GameInstallState.NotInstalled;
+                // Якщо гра з пулу підписки заблокована — перекриваємо навіть локальне встановлення
+                if (selected.IsSubscriptionLocked)
+                {
+                    CurrentInstallState = GameInstallState.SubscriptionLocked;
+                }
+                else
+                {
+                    // ДИНАМІЧНА ПЕРЕВІРКА ВСТАНОВЛЕННЯ ЧЕРЕЗ ФАЙЛОВУ СИСТЕМУ
+                    bool isLocallyInstalled = _installerService.IsGameInstalled(selected.Title);
+                    CurrentInstallState = isLocallyInstalled ? GameInstallState.ReadyToPlay : GameInstallState.NotInstalled;
+                }
 
                 panelEmptySelection.Visibility = Visibility.Collapsed;
                 scrollGameDetails.Visibility = Visibility.Visible;
@@ -515,12 +529,22 @@ namespace NovaGames.UI.Views
                 case GameInstallState.UpdateAvailable:
                     ActionButtonText = "ОНОВИТИ";
                     break;
+                case GameInstallState.SubscriptionLocked:
+                    ActionButtonText = "ПОНОВИТИ ПІДПИСКУ";
+                    break;
             }
         }
 
         private async void ExecuteGameAction(object obj)
         {
             if (SelectedGame == null) return;
+
+            if (CurrentInstallState == GameInstallState.SubscriptionLocked || SelectedGame.IsSubscriptionLocked)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                mainWindow?.NavigateToSubscriptions();
+                return;
+            }
 
             if (CurrentInstallState == GameInstallState.NotInstalled)
             {

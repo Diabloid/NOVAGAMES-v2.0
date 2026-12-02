@@ -77,6 +77,8 @@ namespace NovaGames.UI
 
             this.Closed += (s, e) =>
             {
+                _userSession.CurrentUserUpdated -= UpdateHeaderAvatar;
+                _cartService.CartCountChanged -= UpdateCartBadge;
                 if (MyNotifyIcon != null)
                 {
                     MyNotifyIcon.Visibility = Visibility.Collapsed;
@@ -88,6 +90,7 @@ namespace NovaGames.UI
             _userSession.CurrentUserUpdated += UpdateHeaderAvatar;
             // ПІДПИСКА НА ОНОВЛЕННЯ КОШИКА
             _cartService.CartCountChanged += UpdateCartBadge;
+            UpdateCartBadge(_cartService.CartGameIds.Count);
 
             // Початкове завантаження при старті програми
             _ = _cartService.LoadMyCartIdsAsync();
@@ -338,6 +341,21 @@ namespace NovaGames.UI
             if (_profileView == null) { _profileView = new ProfileView(); }
             MainContent.Content = _profileView;
             _profileView.OpenPurchasesTab();
+
+            btnNavStore.IsChecked = false;
+            btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
+            btnNavAdmin.IsChecked = false;
+
+            SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
+            SlidingIndicator.Width = 0;
+        }
+
+        public void NavigateToSubscriptions()
+        {
+            if (_profileView == null) { _profileView = new ProfileView(); }
+            MainContent.Content = _profileView;
+            _profileView.OpenSubscriptionsTab();
 
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;

@@ -10,26 +10,36 @@ namespace NovaGames.UI.Services
 {
     public class CartApiService
     {
-        private readonly HttpClient _httpClient;
+        public const string HttpClientName = "NovaGamesCartClient";
+
+        private readonly IHttpClientFactory _httpClientFactory;
         private readonly UserSession _userSession;
 
-        // Кеш ідентифікаторів товарів у кошику
+        // Кеш ідентифікаторів товарів у кошику (спільний для всіх вікон як Singleton)
         public HashSet<int> CartGameIds { get; private set; } = new HashSet<int>();
 
         // Подія для UI: сповіщає, коли кількість товарів змінилася
         public event Action<int>? CartCountChanged;
 
-        public CartApiService(HttpClient httpClient, UserSession userSession)
+        public CartApiService(IHttpClientFactory httpClientFactory, UserSession userSession)
         {
-            _httpClient = httpClient;
+            _httpClientFactory = httpClientFactory;
             _userSession = userSession;
+        }
+
+        private HttpClient CreateClient() => _httpClientFactory.CreateClient(HttpClientName);
+
+        public void ClearLocalState()
+        {
+            CartGameIds.Clear();
+            CartCountChanged?.Invoke(0);
         }
 
         public async Task LoadMyCartIdsAsync()
         {
             try
             {
-                var response = await _httpClient.GetAsync("cart/my-cart-ids");
+                var response = await CreateClient().GetAsync("cart/my-cart-ids");
                 if (response.IsSuccessStatusCode)
                 {
                     var ids = await response.Content.ReadFromJsonAsync<List<int>>();
@@ -50,7 +60,7 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await _httpClient.GetAsync("cart/my-items");
+                var response = await CreateClient().GetAsync("cart/my-items");
                 if (response.IsSuccessStatusCode)
                 {
                     var games = await response.Content.ReadFromJsonAsync<List<Game>>();
@@ -74,7 +84,7 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await _httpClient.PostAsync($"cart/{productId}", null);
+                var response = await CreateClient().PostAsync($"cart/{productId}", null);
                 if (response.IsSuccessStatusCode)
                 {
                     CartGameIds.Add(productId);
@@ -94,7 +104,7 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await _httpClient.DeleteAsync($"cart/{productId}");
+                var response = await CreateClient().DeleteAsync($"cart/{productId}");
                 if (response.IsSuccessStatusCode)
                 {
                     CartGameIds.Remove(productId);
@@ -114,7 +124,7 @@ namespace NovaGames.UI.Services
         {
             try
             {
-                var response = await _httpClient.PostAsJsonAsync("cart/checkout", request);
+                var response = await CreateClient().PostAsJsonAsync("cart/checkout", request);
 
                 if (response.IsSuccessStatusCode)
                 {

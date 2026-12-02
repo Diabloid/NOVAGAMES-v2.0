@@ -363,8 +363,8 @@
                                 </Button.Style>
                             </Button>
 
-                            <Border x:Name="badge" Background="#FF5555" CornerRadius="7" Width="14" Height="14" 
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,3,0" 
+                            <Border x:Name="badge" Background="#FF5555" CornerRadius="8" MinWidth="16" Height="16" Padding="3,0"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" 
                                     Visibility="Collapsed" IsHitTestVisible="False">
 
                                 <TextBlock x:Name="txtBadgeCount" Text="1" FontSize="9" FontWeight="Bold" 

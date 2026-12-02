@@ -49,8 +49,11 @@ namespace NovaGames.UI.Views
                 await _cartService.LoadMyCartIdsAsync();
                 var libraryGames = await _userService.GetLibraryGamesAsync();
 
-                // Створюємо швидкий HashSet для перевірки куплених ігор
-                var ownedGameIds = libraryGames.Select(g => g.Id).ToHashSet();
+                // Тільки ігри, придбані назавжди (не по підписці), позначаємо як уже куплені в магазині
+                var ownedGameIds = libraryGames
+                    .Where(g => !g.IsFromSubscription)
+                    .Select(g => g.Id)
+                    .ToHashSet();
 
                 foreach (var game in _allGames)
                 {

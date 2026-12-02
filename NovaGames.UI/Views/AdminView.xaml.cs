@@ -299,6 +299,7 @@ namespace NovaGames.UI.Views
                     comboGameType.SelectedIndex = 2; // Subscription
                     txtDurationMonths.Text = sg.DurationMonths.ToString();
                     chkAutoRenew.IsChecked = sg.IsAutoRenew;
+                    chkIncludesAllDigitalGames.IsChecked = sg.IncludesAllDigitalGames;
                 }
 
                 // 6. Оновлення візуалу кнопок та заголовків
@@ -415,7 +416,8 @@ namespace NovaGames.UI.Views
                     newGame = new SubscriptionGame
                     {
                         DurationMonths = int.TryParse(txtDurationMonths.Text, out var dm) ? dm : 1,
-                        IsAutoRenew = chkAutoRenew.IsChecked ?? false
+                        IsAutoRenew = chkAutoRenew.IsChecked ?? false,
+                        IncludesAllDigitalGames = chkIncludesAllDigitalGames.IsChecked ?? true
                     };
                 }
                 else // Digital (За замовчуванням)
@@ -594,6 +596,7 @@ namespace NovaGames.UI.Views
             txtStockQuantity.Text = string.Empty;
             txtDurationMonths.Text = string.Empty;
             chkAutoRenew.IsChecked = false;
+            chkIncludesAllDigitalGames.IsChecked = true;
             chkIsPublished.IsChecked = true;
 
             // Очищаємо поля системних вимог

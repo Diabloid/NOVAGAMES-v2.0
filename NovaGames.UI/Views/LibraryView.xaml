@@ -200,6 +200,11 @@
                                 <Setter Property="Tag" Value="#9B59B6"/>
                             </DataTrigger>
 
+                            <DataTrigger Binding="{Binding CurrentInstallState}" Value="SubscriptionLocked">
+                                <Setter Property="Background" Value="#D97706"/>
+                                <Setter Property="Tag" Value="#D97706"/>
+                            </DataTrigger>
+
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -291,6 +296,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="32"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
                                 <Border Width="24" Height="24" CornerRadius="4" Background="#333333" HorizontalAlignment="Left">
@@ -298,6 +304,16 @@
                                 </Border>
 
                                 <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                <Border Grid.Column="2" CornerRadius="4" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center"
+                                        Background="#1A1A1A"
+                                        BorderBrush="{Binding SubscriptionBadgeColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                        BorderThickness="1"
+                                        Visibility="{Binding IsFromSubscription, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding SubscriptionListBadgeText}"
+                                               Foreground="{Binding SubscriptionBadgeColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                               FontSize="9" FontWeight="ExtraBold"/>
+                                </Border>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -353,13 +369,29 @@
                             </Border.Background>
                         </Border>
 
-                        <TextBlock Text="{Binding SelectedGame.Title}" 
-                                   Foreground="White" FontSize="48" FontWeight="ExtraBold" 
-                                   VerticalAlignment="Bottom" Margin="40,0,0,20">
-                            <TextBlock.Effect>
-                                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.8"/>
-                            </TextBlock.Effect>
-                        </TextBlock>
+                        <StackPanel VerticalAlignment="Bottom" Margin="40,0,40,20">
+                            <Border HorizontalAlignment="Left" CornerRadius="6" Padding="10,4" Margin="0,0,0,10"
+                                    Background="#CC161616"
+                                    BorderBrush="{Binding SelectedGame.SubscriptionBadgeColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                    BorderThickness="1"
+                                    Visibility="{Binding SelectedGame.IsFromSubscription, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7"
+                                             Fill="{Binding SelectedGame.SubscriptionBadgeColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                             VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="{Binding SelectedGame.SubscriptionHeroBadgeText}"
+                                               Foreground="{Binding SelectedGame.SubscriptionBadgeColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                               FontSize="11" FontWeight="ExtraBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="{Binding SelectedGame.Title}" 
+                                       Foreground="White" FontSize="48" FontWeight="ExtraBold" TextTrimming="CharacterEllipsis">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.8"/>
+                                </TextBlock.Effect>
+                            </TextBlock>
+                        </StackPanel>
                     </Grid>
 
                     <StackPanel Orientation="Horizontal" Margin="40,10,40,30" VerticalAlignment="Center">
@@ -434,6 +466,13 @@
                         </Button>
 
                     </StackPanel>
+
+                    <Border Background="#261A10" BorderBrush="#D97706" BorderThickness="1" CornerRadius="8"
+                            Padding="14,10" Margin="40,-12,40,20"
+                            Visibility="{Binding SelectedGame.IsSubscriptionLocked, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                        <TextBlock Text="Доступ до цієї гри призупинено, оскільки термін дії підписки Nova Pass завершився. Поновіть підписку у профілі або придбайте гру назавжди в магазині."
+                                   Foreground="#FBD38D" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
 
                     <Separator Background="#252525" Margin="40,0"/>
 
