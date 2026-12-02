@@ -3,9 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:conv="clr-namespace:NovaGames.UI.Converters"
              mc:Ignorable="d" d:DesignWidth="1100" Background="Transparent" d:DesignHeight="975">
 
     <UserControl.Resources>
+        <conv:AvatarConverter x:Key="AvatarConverter"/>
+        <conv:FirstLetterConverter x:Key="FirstLetterConverter"/>
         <Style x:Key="ModernRedButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -158,7 +161,29 @@
                         </Grid.ColumnDefinitions>
 
                         <Border x:Name="AvatarBorder" Grid.Column="0" Width="50" Height="50" CornerRadius="25" Background="#1A1A1A" BorderBrush="#555555" BorderThickness="2">
-                            <TextBlock Text="👤" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24" Foreground="#AAAAAA"/>
+                            <Grid>
+                                <TextBlock Text="{Binding Username, Converter={StaticResource FirstLetterConverter}}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,-2,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AvatarUrl}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding AvatarUrl}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Image Source="{Binding AvatarUrl, Converter={StaticResource AvatarConverter}}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality">
+                                    <Image.Clip>
+                                        <EllipseGeometry RadiusX="23" RadiusY="23" Center="23,23"/>
+                                    </Image.Clip>
+                                </Image>
+                            </Grid>
                         </Border>
 
                         <StackPanel Grid.Column="1" Margin="20,0,10,0" VerticalAlignment="Center">
@@ -549,9 +574,6 @@
                         <Button x:Name="btnMakeAdmin" Content="ДАТИ ПРАВА АДМІНА" Height="45" Style="{StaticResource ModernButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,15"/>
                         <Button x:Name="btnMakeModerator" Content="ДАТИ ПРАВА МОДЕРАТОРА" Height="45" Style="{StaticResource ModernButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,15"/>
                         <Button x:Name="btnRemovePrivileges" Content="ЗАБРАТИ ПРАВА (В КЛІЄНТИ)" Height="45" Style="{StaticResource ModernGrayButtonStyle}" Click="BtnUserAction_Click" Margin="0,0,0,15"/>
-
-                        <Separator Background="#333333" Margin="0,15,0,30"/>
-                        <Button x:Name="btnBlockUser" Content="ЗАБЛОКУВАТИ АКАУНТ" Height="45" Style="{StaticResource ModernRedButtonStyle}" Click="BtnUserAction_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>

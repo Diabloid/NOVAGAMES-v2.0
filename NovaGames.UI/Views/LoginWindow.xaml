@@ -97,7 +97,7 @@
                            Visibility="Hidden"/>
 
                 <TextBlock x:Name="lblError" 
-                           Height="35"
+                           MinHeight="35"
                            Text="" 
                            Foreground="#FF5555" FontSize="12"
                            HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"

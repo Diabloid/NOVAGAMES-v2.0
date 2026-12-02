@@ -793,8 +793,6 @@ namespace NovaGames.UI.Views
                     await _userService.UpdateUserRoleAsync(_selectedUser.Id, UserRole.Moderator);
                 else if (sender == btnRemovePrivileges)
                     await _userService.UpdateUserRoleAsync(_selectedUser.Id, UserRole.Client);
-                else if (sender == btnBlockUser)
-                    await _userService.BlockUserAsync(_selectedUser.Id);
 
                 await LoadUsersAsync();
             }

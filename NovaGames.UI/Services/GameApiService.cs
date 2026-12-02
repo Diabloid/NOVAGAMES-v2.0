@@ -157,30 +157,119 @@ namespace NovaGames.UI.Services
 
         public async Task<bool> AddReviewAsync(CreateReviewDto dto)
         {
+            var result = await AddReviewWithResultAsync(dto);
+            return result.Success;
+        }
+
+        public async Task<ApiActionResult> AddReviewWithResultAsync(CreateReviewDto dto)
+        {
             try
             {
                 var response = await _httpClient.PostAsJsonAsync("reviews", dto);
-                return response.IsSuccessStatusCode;
+                return await ParseReviewActionResultAsync(response, "Відгук успішно додано!");
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Помилка додавання відгуку: {ex.Message}");
-                return false;
+                return new ApiActionResult { Success = false, Message = "Помилка з'єднання з сервером." };
             }
         }
 
         public async Task<bool> UpdateReviewAsync(int reviewId, UpdateReviewDto dto)
         {
+            var result = await UpdateReviewWithResultAsync(reviewId, dto);
+            return result.Success;
+        }
+
+        public async Task<ApiActionResult> UpdateReviewWithResultAsync(int reviewId, UpdateReviewDto dto)
+        {
             try
             {
                 var response = await _httpClient.PutAsJsonAsync($"reviews/{reviewId}", dto);
-                return response.IsSuccessStatusCode;
+                return await ParseReviewActionResultAsync(response, "Відгук успішно оновлено!");
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Помилка редагування відгуку: {ex.Message}");
-                return false;
+                return new ApiActionResult { Success = false, Message = "Помилка з'єднання з сервером." };
             }
+        }
+
+        public async Task<ApiActionResult> ReportReviewAsync(int reviewId, string reason)
+        {
+            try
+            {
+                var payload = new CreateReviewReportRequest { Reason = reason };
+                var response = await _httpClient.PostAsJsonAsync($"reviews/{reviewId}/report", payload);
+                return await ParseReviewActionResultAsync(response, "Скаргу успішно надіслано модераторам.");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Помилка відправки скарги: {ex.Message}");
+                return new ApiActionResult { Success = false, Message = "Не вдалося надіслати скаргу. Перевірте з'єднання." };
+            }
+        }
+
+        private static async Task<ApiActionResult> ParseReviewActionResultAsync(HttpResponseMessage response, string defaultSuccessMessage)
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            string body = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                string msg = defaultSuccessMessage;
+                try
+                {
+                    using var doc = JsonDocument.Parse(body);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                        (doc.RootElement.TryGetProperty("message", out var p) || doc.RootElement.TryGetProperty("Message", out p)))
+                    {
+                        msg = p.GetString() ?? defaultSuccessMessage;
+                    }
+                }
+                catch { }
+                return new ApiActionResult { Success = true, Message = msg };
+            }
+
+            RestrictionErrorDto? restriction = null;
+            if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                try
+                {
+                    restriction = JsonSerializer.Deserialize<RestrictionErrorDto>(body, options);
+                }
+                catch { }
+            }
+
+            string errorMsg = restriction?.Message ?? "Не вдалося виконати дію.";
+            if (restriction == null && !string.IsNullOrWhiteSpace(body))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(body);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                        (doc.RootElement.TryGetProperty("message", out var p) || doc.RootElement.TryGetProperty("Message", out p)))
+                    {
+                        errorMsg = p.GetString() ?? errorMsg;
+                    }
+                    else if (doc.RootElement.ValueKind == JsonValueKind.String)
+                    {
+                        errorMsg = doc.RootElement.GetString() ?? errorMsg;
+                    }
+                }
+                catch
+                {
+                    errorMsg = body.Trim('"');
+                }
+            }
+
+            return new ApiActionResult
+            {
+                Success = false,
+                Message = errorMsg,
+                IsForbidden = response.StatusCode == System.Net.HttpStatusCode.Forbidden,
+                Restriction = restriction
+            };
         }
 
         public async Task<bool> DeleteReviewAsync(int reviewId)

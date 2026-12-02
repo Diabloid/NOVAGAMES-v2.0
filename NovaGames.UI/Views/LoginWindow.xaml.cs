@@ -121,6 +121,23 @@ namespace NovaGames.UI.Views
                 }
             }
             // 3. Обробка помилок
+            catch (AccountBannedException bannedEx)
+            {
+                ShowMessage(bannedEx.Message, true);
+                _ = _logger?.LogAsync($"Blocked login (banned account): {bannedEx.Message}", LogType.WARNING);
+
+                var banDialog = new ConfirmWindow(
+                    header: "АКАУНТ ЗАБЛОКОВАНО",
+                    message: bannedEx.Message,
+                    confirmBtnText: "ЗРОЗУМІЛО",
+                    warningText: "Якщо ви вважаєте блокування помилковим, зверніться до підтримки Nova Games.",
+                    showCancelButton: false,
+                    headerColorHex: "#FF5555")
+                {
+                    Owner = this
+                };
+                banDialog.ShowDialog();
+            }
             catch (Exception ex)
             {
                 ShowMessage(ex.Message, true);

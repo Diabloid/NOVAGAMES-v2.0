@@ -368,6 +368,13 @@
                                 </StackPanel>
                             </Grid>
 
+                            <Border x:Name="MutedNoticePanel" Background="#2B2212" CornerRadius="8" Padding="18" BorderBrush="#FFB900" BorderThickness="1" Margin="0,0,0,25" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Text="🔇 МОЖЛИВІСТЬ ЗАЛИШАТИ ТА РЕДАГУВАТИ ВІДГУКИ ОБМЕЖЕНО" Foreground="#FFB900" FontSize="14" FontWeight="Bold" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="txtMutedNoticeDetails" Text="" Foreground="#DDDDDD" FontSize="13" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
                             <Border x:Name="WriteReviewPanel" Background="#1A1A1A" CornerRadius="8" Padding="20" BorderBrush="#333333" BorderThickness="1" Margin="0,0,0,25">
                                 <StackPanel>
                                     <TextBlock Text="НАПИСАТИ ВІДГУК" Foreground="#00ADEF" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
@@ -455,6 +462,23 @@
                                                                             <Trigger Property="IsMouseOver" Value="True">
                                                                                 <Setter TargetName="txtBtnDel" Property="Foreground" Value="#FF7777"/>
                                                                                 <Setter TargetName="txtBtnDel" Property="TextDecorations" Value="Underline"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Button.Template>
+                                                            </Button>
+
+                                                            <Button Tag="{Binding}" Click="BtnReportReview_Click"
+                Visibility="{Binding CanReport, Converter={StaticResource BoolToVis}}"
+                Cursor="Hand" Margin="0,0,15,0" Background="Transparent" BorderThickness="0"
+                ToolTip="Поскаржитися на цей відгук модераторам">
+                                                                <Button.Template>
+                                                                    <ControlTemplate TargetType="Button">
+                                                                        <TextBlock x:Name="txtBtnReport" Text="⚑ Поскаржитися" Foreground="#FFB900" FontSize="12"/>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter TargetName="txtBtnReport" Property="Foreground" Value="#FFD766"/>
+                                                                                <Setter TargetName="txtBtnReport" Property="TextDecorations" Value="Underline"/>
                                                                             </Trigger>
                                                                         </ControlTemplate.Triggers>
                                                                     </ControlTemplate>

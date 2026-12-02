@@ -30,6 +30,7 @@ namespace NovaGames.UI
         // Кешовані екземпляри сторінок
         private StoreView? _storeView;
         private LibraryView? _libraryView;
+        private ModeratorView? _moderatorView;
         private AdminView? _adminView;
         private ProfileView? _profileView;
         private GameDetailsView? _gameDetailsView;
@@ -56,6 +57,11 @@ namespace NovaGames.UI
                 return;
             }
             _currentUser = _userSession.CurrentUser;
+
+            if (_currentUser.Role == UserRole.Moderator || _currentUser.Role == UserRole.Admin || _currentUser.Role == UserRole.SuperAdmin)
+            {
+                btnNavModeration.Visibility = Visibility.Visible;
+            }
 
             if (_currentUser.Role == UserRole.Admin || _currentUser.Role == UserRole.SuperAdmin)
             {
@@ -315,6 +321,7 @@ namespace NovaGames.UI
             // 2. Примусово знімаємо виділення з усіх RadioButton
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
             btnNavAdmin.IsChecked = false;
 
             // 3. Ховаємо синій індикатор (щоб він не висів під пустою вкладкою)
@@ -389,6 +396,12 @@ namespace NovaGames.UI
                     if (_libraryView == null) _libraryView = new LibraryView();
                     MainContent.Content = _libraryView;
                 }
+                else if (btn.Name == "btnNavModeration")
+                {
+                    if (_moderatorView == null) _moderatorView = new ModeratorView();
+                    else _ = _moderatorView.RefreshCurrentTabAsync();
+                    MainContent.Content = _moderatorView;
+                }
                 else if (btn.Name == "btnNavAdmin")
                 {
                     if (_adminView == null) _adminView = new AdminView();
@@ -401,6 +414,7 @@ namespace NovaGames.UI
         {
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
             btnNavAdmin.IsChecked = false;
 
             SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
@@ -423,6 +437,7 @@ namespace NovaGames.UI
             // Знімаємо виділення з усіх радіо-кнопок меню
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
             btnNavAdmin.IsChecked = false;
 
             // Ховаємо лінію підкреслення меню
@@ -444,6 +459,7 @@ namespace NovaGames.UI
             // Знімаємо виділення з усіх радіо-кнопок головного меню
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;
+            btnNavModeration.IsChecked = false;
             btnNavAdmin.IsChecked = false;
 
             // Ховаємо лінію підкреслення меню

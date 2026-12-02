@@ -60,12 +60,18 @@ namespace NovaGames.UI
                         client.BaseAddress = new Uri(GetApiBase(sp));
                     }).AddHttpMessageHandler<AuthHeaderHandler>();
 
+                    services.AddHttpClient<ModerationApiService>((sp, client) =>
+                    {
+                        client.BaseAddress = new Uri(GetApiBase(sp));
+                    }).AddHttpMessageHandler<AuthHeaderHandler>();
+
                     // 3. РЕЄСТРУЄМО VIEWMODELS (MVVM)
                     services.AddTransient<NovaGames.UI.ViewModels.MainWindowViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.StoreViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.CartViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.LibraryViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.AdminViewModel>();
+                    services.AddTransient<NovaGames.UI.ViewModels.ModeratorViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.ProfileViewModel>();
                     services.AddTransient<NovaGames.UI.ViewModels.GameDetailsViewModel>();
 
@@ -76,6 +82,7 @@ namespace NovaGames.UI
                     services.AddTransient<StoreView>();
                     services.AddTransient<LibraryView>();
                     services.AddTransient<AdminView>();
+                    services.AddTransient<ModeratorView>();
                     services.AddTransient<CartView>();
                     services.AddTransient<ProfileView>();
                     services.AddTransient<GameDetailsView>();
@@ -133,6 +140,11 @@ namespace NovaGames.UI
                         // Якщо токен прострочений або сервер відхилив - чистимо сесію
                         userSession.Token = null;
                         userSession.RefreshToken = null;
+
+                        if (!string.IsNullOrEmpty(authService.LastBanMessage))
+                        {
+                            MessageBox.Show(authService.LastBanMessage, "Акаунт заблоковано", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        }
                     }
                 }
 

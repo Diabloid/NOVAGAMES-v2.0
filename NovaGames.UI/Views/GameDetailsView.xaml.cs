@@ -62,7 +62,29 @@ namespace NovaGames.UI.Views
                 var libraryGames = await _userApiService.GetLibraryGamesAsync();
                 currentGame.IsOwned = libraryGames.Any(g => g.Id == currentGame.Id);
 
+                UpdateMuteUiState();
                 await LoadReviewsAsync(currentGame.Id);
+            }
+        }
+
+        private void UpdateMuteUiState()
+        {
+            var user = _userSession.CurrentUser;
+            if (user != null && user.IsMuteActive())
+            {
+                string duration = user.MutedUntil.HasValue
+                    ? $"до {user.MutedUntil.Value.ToLocalTime():dd.MM.yyyy HH:mm}"
+                    : "назавжди";
+                string reason = string.IsNullOrWhiteSpace(user.MuteReason) ? "Порушення правил спільноти" : user.MuteReason;
+
+                txtMutedNoticeDetails.Text = $"Термін обмеження: {duration}. Причина: {reason}";
+                MutedNoticePanel.Visibility = Visibility.Visible;
+                WriteReviewPanel.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                MutedNoticePanel.Visibility = Visibility.Collapsed;
+                WriteReviewPanel.Visibility = Visibility.Visible;
             }
         }
 
@@ -383,24 +405,24 @@ namespace NovaGames.UI.Views
                 return;
             }
 
-            string comment = txtReviewInput.Text?.Trim();
+            string? comment = txtReviewInput.Text?.Trim();
             btnSubmitReview.IsEnabled = false;
             btnSubmitReview.Content = "ОБРОБКА...";
 
-            bool success;
+            ApiActionResult result;
 
             if (_editingReviewId.HasValue)
             {
                 var updateDto = new UpdateReviewDto { Rating = _currentRating, Text = comment };
-                success = await _gameApiService.UpdateReviewAsync(_editingReviewId.Value, updateDto);
+                result = await _gameApiService.UpdateReviewWithResultAsync(_editingReviewId.Value, updateDto);
             }
             else
             {
                 var createDto = new CreateReviewDto { ProductId = currentGame.Id, Rating = _currentRating, Text = comment };
-                success = await _gameApiService.AddReviewAsync(createDto);
+                result = await _gameApiService.AddReviewWithResultAsync(createDto);
             }
 
-            if (success)
+            if (result.Success)
             {
                 var successDialog = new ConfirmWindow("УСПІХ", _editingReviewId.HasValue ? "Відгук успішно оновлено!" : "Дякуємо! Ваш відгук успішно додано.", "ЧУДОВО", "", false, "#2ECC71") { Owner = Window.GetWindow(this) };
                 successDialog.ShowDialog();
@@ -414,12 +436,53 @@ namespace NovaGames.UI.Views
             }
             else
             {
-                var errorDialog = new ConfirmWindow("ПОМИЛКА", "Не вдалося зберегти відгук.", "ЗРОЗУМІЛО", "", false, "#FF5555") { Owner = Window.GetWindow(this) };
+                if (result.IsForbidden && result.Restriction?.Code == "USER_MUTED" && _userSession.CurrentUser != null)
+                {
+                    _userSession.CurrentUser.IsMuted = true;
+                    _userSession.CurrentUser.MutedUntil = result.Restriction.UntilUtc;
+                    _userSession.CurrentUser.MuteReason = result.Restriction.Reason;
+                    UpdateMuteUiState();
+                }
+
+                var errorDialog = new ConfirmWindow("ПОМИЛКА", result.Message, "ЗРОЗУМІЛО", "", false, "#FF5555") { Owner = Window.GetWindow(this) };
                 errorDialog.ShowDialog();
             }
 
             btnSubmitReview.IsEnabled = true;
             btnSubmitReview.Content = "ВІДПРАВИТИ";
+        }
+
+        private async void BtnReportReview_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn || btn.Tag is not ReviewResponseDto review) return;
+
+            var inputDialog = new InputWindow("Вкажіть причину скарги на відгук:")
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (inputDialog.ShowDialog() != true) return;
+
+            string reason = inputDialog.InputText?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                var warn = new ConfirmWindow("УВАГА", "Будь ласка, введіть причину скарги.", "ЗРОЗУМІЛО", "", false, "#F39C12") { Owner = Window.GetWindow(this) };
+                warn.ShowDialog();
+                return;
+            }
+
+            var result = await _gameApiService.ReportReviewAsync(review.Id, reason);
+            var feedback = new ConfirmWindow(
+                header: result.Success ? "СКАРГУ НАДІСЛАНО" : "ПОМИЛКА",
+                message: result.Message,
+                confirmBtnText: "ЗРОЗУМІЛО",
+                warningText: "",
+                showCancelButton: false,
+                headerColorHex: result.Success ? "#2ECC71" : "#FF5555")
+            {
+                Owner = Window.GetWindow(this)
+            };
+            feedback.ShowDialog();
         }
 
         private void BtnEditReview_Click(object sender, RoutedEventArgs e)

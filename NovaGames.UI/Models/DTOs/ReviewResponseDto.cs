@@ -17,5 +17,8 @@ namespace NovaGames.UI.Models.DTOs
 
         [System.Text.Json.Serialization.JsonIgnore]
         public bool IsMine { get; set; }
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool CanReport => !IsMine;
     }
 }

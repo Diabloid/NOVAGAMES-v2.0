@@ -251,6 +251,7 @@ namespace NovaGames.UI.Views
                     string newUrl = await _userService.UploadAvatarFileAsync(_userSession.CurrentUser!.Id, openFileDialog.FileName);
 
                     // Оновлюємо сесію і синхронізуємо з хідером MainWindow
+                    NovaGames.UI.Converters.AvatarConverter.InvalidateCache(newUrl);
                     _userSession.CurrentUser.AvatarUrl = newUrl;
                     _userSession.NotifyUserUpdated();
 
