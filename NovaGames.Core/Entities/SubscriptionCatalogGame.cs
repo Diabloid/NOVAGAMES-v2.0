@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NovaGames.Core.Entities
 {
-    /// <summary>
-    /// Зв'язкова таблиця Many-to-Many: які цифрові ігри входять до пулу конкретної підписки.
-    /// </summary>
+    // Зв'язкова таблиця Many-to-Many: які цифрові ігри входять до пулу конкретної підписки
     public class SubscriptionCatalogGame
     {
         public int SubscriptionProductId { get; set; }

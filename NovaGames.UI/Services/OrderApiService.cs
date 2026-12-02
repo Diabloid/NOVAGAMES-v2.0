@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 
 namespace NovaGames.UI.Services
 {
-    /// <summary>
-    /// Типізований HTTP-клієнт для роботи із замовленнями та доставкою фізичного мерчу (api/v1/orders).
-    /// </summary>
+    // Типізований HTTP-клієнт для роботи із замовленнями та доставкою фізичного мерчу (api/v1/orders)
     public class OrderApiService
     {
         private readonly HttpClient _httpClient;

@@ -9,10 +9,7 @@ using System.Windows.Media.Imaging;
 
 namespace NovaGames.UI.Converters
 {
-    /// <summary>
-    /// Конвертер URL/Base64 аватарки у кешований BitmapImage з обмеженням DecodePixelWidth,
-    /// що усуває повторні HTTP-запити та мерехтіння при перемиканні вкладок.
-    /// </summary>
+    // Конвертер URL/Base64 аватарки у кешований BitmapImage з обмеженням DecodePixelWidth (без мерехтіння при перемиканні вкладок)
     public class AvatarConverter : IValueConverter
     {
         private static readonly ConcurrentDictionary<string, BitmapImage> _cache = new(StringComparer.OrdinalIgnoreCase);

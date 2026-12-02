@@ -11,10 +11,7 @@ using System.Threading.Tasks;
 
 namespace NovaGames.API.Services
 {
-    /// <summary>
-    /// Бізнес-логіка підписок Nova Pass: активація, синхронізація пулу ігор у бібліотеці,
-    /// автоподовження через Stripe Sandbox / гаманець та деактивація прострочених тарифів.
-    /// </summary>
+    // Бізнес-логіка підписок Nova Pass: активація, пул ігор у бібліотеці, автоподовження (Stripe / гаманець) і деактивація
     public class SubscriptionService : ISubscriptionService
     {
         private readonly AppDbContext _context;

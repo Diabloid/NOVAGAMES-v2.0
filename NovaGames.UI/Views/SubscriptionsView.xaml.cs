@@ -13,9 +13,6 @@ using System.Windows.Shapes;
 
 namespace NovaGames.UI.Views
 {
-    /// <summary>
-    /// Interaction logic for SubscriptionsView.xaml
-    /// </summary>
     public partial class SubscriptionsView : UserControl
     {
         public SubscriptionsView()

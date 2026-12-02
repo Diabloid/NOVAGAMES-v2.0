@@ -9,9 +9,7 @@ using System.Threading.Tasks;
 
 namespace NovaGames.UI.Services
 {
-    /// <summary>
-    /// Типізований HTTP-клієнт для взаємодії з ModerationController (api/v1/moderation).
-    /// </summary>
+    // Типізований HTTP-клієнт для взаємодії з ModerationController (api/v1/moderation)
     public class ModerationApiService
     {
         private readonly HttpClient _httpClient;

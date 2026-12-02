@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 
 namespace NovaGames.UI.Services
 {
-    /// <summary>
-    /// Типізований HTTP-клієнт для керування підписками Nova Pass (api/v1/subscriptions).
-    /// </summary>
+    // Типізований HTTP-клієнт для керування підписками Nova Pass (api/v1/subscriptions)
     public class SubscriptionApiService
     {
         private readonly HttpClient _httpClient;

@@ -7,10 +7,7 @@ using System.Threading.Tasks;
 
 namespace NovaGames.API.Services
 {
-    /// <summary>
-    /// Фонова служба перевірки та автоподовження прострочених підписок Nova Pass.
-    /// Виконується через 10 секунд після старту API і далі щогодини.
-    /// </summary>
+    // Фонова служба перевірки та автоподовження прострочених підписок Nova Pass (через 10 с після старту і далі щогодини)
     public class SubscriptionBackgroundService : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;

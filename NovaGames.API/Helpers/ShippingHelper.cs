@@ -4,9 +4,7 @@ using System.Security.Cryptography;
 
 namespace NovaGames.API.Helpers
 {
-    /// <summary>
-    /// Допоміжний клас логістики: генерація трекінг-номерів та перевірка допустимих переходів стейт-машини доставки.
-    /// </summary>
+    // Допоміжний клас логістики: генерація трекінг-номерів та перевірка допустимих переходів стейт-машини доставки
     public static class ShippingHelper
     {
         public static string GenerateTrackingNumber(int orderId, DateTime? utcNow = null)
