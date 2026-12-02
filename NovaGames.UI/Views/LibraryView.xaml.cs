@@ -347,8 +347,10 @@ namespace NovaGames.UI.Views
                     menu.Items.Add(sep3);
                 }
 
-                var createCatItem = new MenuItem { Header = "+ ДОДАТИ КАТЕГОРІЮ", Foreground = System.Windows.Media.Brushes.DeepSkyBlue };
-                if (itemStyle != null) createCatItem.Style = itemStyle;
+                var accentItemStyle = Application.Current.TryFindResource("DarkAccentMenuItemStyle") as Style;
+                var createCatItem = new MenuItem { Header = "+ ДОДАТИ КАТЕГОРІЮ" };
+                if (accentItemStyle != null) createCatItem.Style = accentItemStyle;
+                else if (itemStyle != null) createCatItem.Style = itemStyle;
 
                 createCatItem.Click += async (s, args) => await CreateNewCategoryAsync(game);
                 addToMenuItem.Items.Add(createCatItem);

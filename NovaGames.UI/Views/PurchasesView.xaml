@@ -197,39 +197,40 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Background="#1A1A1A" Margin="35,25">
+    <Grid Background="#181818">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- Верхня панель керування -->
-        <Grid Grid.Row="0" Margin="0,0,0,20">
+        <Grid Grid.Row="0" Margin="35,25,35,18">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="МОЇ ПОКУПКИ" Foreground="White" FontSize="26" FontWeight="Bold"/>
                 <TextBlock x:Name="txtOrdersCount" Text="(0)" Foreground="#00ADEF" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="10,2,0,0"/>
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ComboBox x:Name="comboOrderFilter" Width="195" Height="36" Margin="0,0,10,0"
+                <ComboBox x:Name="comboOrderFilter" Width="205" Height="36" Margin="0,0,10,0"
                           Style="{StaticResource ModernComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
                           SelectionChanged="ComboOrderFilter_SelectionChanged">
                     <ComboBoxItem Content="Усі замовлення" Tag="all" IsSelected="True"/>
+                    <ComboBoxItem Content="Тільки підписки" Tag="subscriptions"/>
                     <ComboBoxItem Content="З доставкою мерчу" Tag="physical"/>
-                    <ComboBoxItem Content="Лише цифрові" Tag="digital"/>
+                    <ComboBoxItem Content="Цифрові ігри" Tag="digital"/>
                 </ComboBox>
                 <Button Content="↻ Оновити" Height="36" Background="#252525" Style="{StaticResource PurchaseActionBtnStyle}" Click="BtnRefreshOrders_Click"/>
             </StackPanel>
         </Grid>
 
         <!-- Порожній стан -->
-        <StackPanel x:Name="panelEmptyOrders" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+        <StackPanel x:Name="panelEmptyOrders" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="35,0" Visibility="Collapsed">
             <TextBlock Text="У вас ще немає покупок у цій категорії" Foreground="#888888" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
             <TextBlock Text="Придбані цифрові ігри, підписки та фізичний мерч з'являться тут." Foreground="#555555" FontSize="14" HorizontalAlignment="Center" Margin="0,8,0,0"/>
         </StackPanel>
 
-        <!-- Список замовлень -->
-        <ScrollViewer x:Name="scrollOrders" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <!-- Список замовлень (скролбар по правому краю як у Налаштуваннях) -->
+        <ScrollViewer x:Name="scrollOrders" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="35,0,26,25">
             <ItemsControl x:Name="listOrders" ItemTemplate="{StaticResource OrderCardTemplate}"/>
         </ScrollViewer>
     </Grid>

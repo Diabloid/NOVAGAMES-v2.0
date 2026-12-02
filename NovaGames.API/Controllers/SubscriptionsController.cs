@@ -36,6 +36,44 @@ namespace NovaGames.API.Controllers
             _config = config;
         }
 
+        // GET: api/v1/subscriptions/plans/16/games
+        // Повертає список ігор, що входять до тарифу підписки (для відображення на сторінці підписки в магазині)
+        [HttpGet("plans/{productId}/games")]
+        [AllowAnonymous]
+        public async Task<ActionResult<IEnumerable<SubscriptionPoolGameDto>>> GetPlanIncludedGames(int productId)
+        {
+            var plan = await _context.Products
+                .AsNoTracking()
+                .OfType<SubscriptionGame>()
+                .FirstOrDefaultAsync(p => p.Id == productId);
+
+            if (plan == null)
+                return NotFound(new { Message = "Тариф підписки не знайдено." });
+
+            var pool = await _subscriptionService.GetPoolGamesForSubscriptionAsync(plan);
+            string baseUrl = $"{Request.Scheme}://{Request.Host}";
+
+            var result = pool.Select(g =>
+            {
+                string rawImg = g.Media?.CoverUrl ?? string.Empty;
+                string fullImg = string.IsNullOrWhiteSpace(rawImg)
+                    ? string.Empty
+                    : rawImg.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                        ? rawImg
+                        : $"{baseUrl}/{rawImg.TrimStart('/')}";
+
+                return new SubscriptionPoolGameDto
+                {
+                    ProductId = g.Id,
+                    Title = g.Title,
+                    ImagePath = fullImg,
+                    AverageRating = g.AverageRating
+                };
+            }).ToList();
+
+            return Ok(result);
+        }
+
         // GET: api/v1/subscriptions/my
         // Повертає всі підписки поточного користувача з пулом ігор
         [HttpGet("my")]

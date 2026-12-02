@@ -67,12 +67,16 @@ namespace NovaGames.UI.Views
                 {
                     UsersContainer.Visibility = Visibility.Visible;
                     ReportsContainer.Visibility = Visibility.Collapsed;
+                    if (IsLoaded)
+                        UsersContainer.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
                     await LoadUsersAsync();
                 }
                 else if (btn == rbTabReports)
                 {
                     UsersContainer.Visibility = Visibility.Collapsed;
                     ReportsContainer.Visibility = Visibility.Visible;
+                    if (IsLoaded)
+                        ReportsContainer.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
                     await LoadReportsAsync();
                 }
             }

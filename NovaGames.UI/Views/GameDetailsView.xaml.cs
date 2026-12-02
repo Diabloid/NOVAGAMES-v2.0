@@ -23,6 +23,7 @@ namespace NovaGames.UI.Views
         private readonly UserSession _userSession;
         private readonly UserApiService _userApiService;
         private readonly CartApiService _cartService;
+        private readonly SubscriptionApiService _subscriptionService;
         private readonly ILogger _logger;
         private Game? _currentGame;
 
@@ -43,6 +44,7 @@ namespace NovaGames.UI.Views
             _userSession = App.AppHost!.Services.GetRequiredService<UserSession>();
             _userApiService = App.AppHost!.Services.GetRequiredService<UserApiService>();
             _cartService = App.AppHost!.Services.GetRequiredService<CartApiService>();
+            _subscriptionService = App.AppHost!.Services.GetRequiredService<SubscriptionApiService>();
             _logger = App.AppHost!.Services.GetRequiredService<ILogger>();
             _gameApiService = App.AppHost!.Services.GetRequiredService<GameApiService>();
             listReviews.ItemsSource = ReviewsList;
@@ -137,6 +139,8 @@ namespace NovaGames.UI.Views
                 panelDigital.Visibility = Visibility.Collapsed;
                 panelPhysical.Visibility = Visibility.Collapsed;
                 panelSubscription.Visibility = Visibility.Collapsed;
+                panelSubscriptionGames.Visibility = Visibility.Collapsed;
+                listSubscriptionIncludedGames.ItemsSource = null;
                 btnAddToCart.IsEnabled = true;
                 btnAddToCart.Content = "ДОДАТИ В КОШИК";
 
@@ -197,6 +201,15 @@ namespace NovaGames.UI.Views
                         panelSubscription.Visibility = Visibility.Visible;
                         txtDuration.Text = $"Тривалість: {sg.DurationMonths} міс.";
                         txtAutoRenew.Text = sg.IsAutoRenew ? "Автоподовження: Увімкнено" : "Автоподовження: Вимкнено";
+
+                        txtSubScopeBadge.Text = sg.IncludesAllDigitalGames
+                            ? "Весь цифровий каталог"
+                            : "Вибраний пул ігор";
+                        var includedGames = await _subscriptionService.GetPlanIncludedGamesAsync(sg.Id);
+                        listSubscriptionIncludedGames.ItemsSource = includedGames;
+                        txtSubIncludedCount.Text = $"({includedGames.Count})";
+                        txtSubIncludedEmpty.Visibility = includedGames.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                        panelSubscriptionGames.Visibility = Visibility.Visible;
                         break;
                 }
 
@@ -543,6 +556,15 @@ namespace NovaGames.UI.Views
                     var errorDialog = new ConfirmWindow("ПОМИЛКА", "Не вдалося видалити відгук.", "ЗРОЗУМІЛО", "", false, "#FF5555") { Owner = Window.GetWindow(this) };
                     errorDialog.ShowDialog();
                 }
+            }
+        }
+
+        private void BtnSubscriptionGameCard_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is SubscriptionPoolGameDto poolGame)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                mainWindow?.NavigateToGameDetails(new DigitalGame { Id = poolGame.ProductId });
             }
         }
     }

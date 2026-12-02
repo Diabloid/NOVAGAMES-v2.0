@@ -4,39 +4,14 @@
              Background="Transparent">
 
     <UserControl.Resources>
-        <Style x:Key="ModernRedButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" CornerRadius="20" BorderThickness="0" Background="#FF5555">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#FF5555" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.8"/>
-                                <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <Style x:Key="ModernRedButtonStyle" TargetType="Button" BasedOn="{StaticResource DialogRedButtonStyle}"/>
 
         <Style x:Key="ProfileTabStyle" TargetType="RadioButton">
             <Setter Property="Foreground" Value="#AAAAAA"/>
-            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontSize" Value="15.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Margin" Value="0,0,20,0"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -59,11 +34,8 @@
     </UserControl.Resources>
 
     <Grid Background="#121212" ClipToBounds="True">
-        <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MaxWidth="1100" 
-                Background="#1A1A1A" BorderBrush="#00ADEF" BorderThickness="2,0,2,0">
-            <Border.Effect>
-                <DropShadowEffect Color="#00ADEF" BlurRadius="40" ShadowDepth="0" Opacity="0.3"/>
-            </Border.Effect>
+        <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MaxWidth="1100"
+                Background="#181818" BorderBrush="#00ADEF" BorderThickness="1.5,0,1.5,0">
 
             <Grid>
                 <Rectangle Height="12" VerticalAlignment="Top" Panel.ZIndex="100" Margin="-2,0,-2,0">
@@ -82,17 +54,14 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#1A1A1A" BorderBrush="#333333" BorderThickness="0,0,0,2">
+                    <Border Grid.Row="0" Background="#1A1A1A" BorderBrush="#2C2C2C" BorderThickness="0,0,0,1">
                         <Grid x:Name="ProfileNavGrid" Margin="30,0,0,0" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton x:Name="rbSettings" Content="НАЛАШТУВАННЯ" Style="{StaticResource ProfileTabStyle}" IsChecked="True" Checked="Tab_Checked"/>
                                 <RadioButton x:Name="rbSubs" Content="ПІДПИСКИ" Style="{StaticResource ProfileTabStyle}" Checked="Tab_Checked"/>
                                 <RadioButton x:Name="rbPurchases" Content="МОЇ ПОКУПКИ" Style="{StaticResource ProfileTabStyle}" Checked="Tab_Checked"/>
                             </StackPanel>
-                            <Border x:Name="ProfileIndicator" Height="3" Background="#00ADEF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="0">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#00ADEF" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/>
-                                </Border.Effect>
+                            <Border x:Name="ProfileIndicator" Height="3" CornerRadius="1.5" Background="#00ADEF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="0">
                                 <Border.RenderTransform>
                                     <TranslateTransform x:Name="ProfileIndicatorTransform" X="0"/>
                                 </Border.RenderTransform>
@@ -102,121 +71,135 @@
 
                     <Grid x:Name="SettingsContentGrid" Grid.Row="1" Visibility="Visible">
 
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="35,30">
-                            <StackPanel MaxWidth="800" HorizontalAlignment="Left">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="35,26">
+                            <StackPanel MaxWidth="740" HorizontalAlignment="Left">
 
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,40">
-                                    <Border x:Name="ProfileAvatarCircle" Width="100" Height="100" CornerRadius="50" BorderBrush="#00ADEF" BorderThickness="3">
-                                        <Grid>
-                                            <Ellipse Fill="#252525"/>
-
-                                            <TextBlock x:Name="txtProfileAvatarLetter" Text="?" FontSize="45" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-5,0,0"/>
-
-                                            <Image x:Name="imgProfileAvatar" Width="94" Height="94" Stretch="UniformToFill" Visibility="Collapsed">
-                                                <Image.Clip>
-                                                    <EllipseGeometry RadiusX="47" RadiusY="47" Center="47,47"/>
-                                                </Image.Clip>
-                                            </Image>
-                                        </Grid>
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center" Margin="30,0,0,0">
-                                        <TextBlock x:Name="txtUsernameLabel" Text="Username" Foreground="White" FontSize="32" FontWeight="Bold"/>
-                                        <TextBlock x:Name="txtBalanceLabel" Text="Баланс: 0.00 ₴" Foreground="#00ADEF" FontSize="18" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                                <!-- Шапка профілю -->
+                                <Border Background="#1F1F1F" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="14" Padding="24,20" Margin="0,0,0,18">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border x:Name="ProfileAvatarCircle" Width="92" Height="92" CornerRadius="46" BorderBrush="#00ADEF" BorderThickness="3">
+                                            <Grid>
+                                                <Ellipse Fill="#252525"/>
+                                                <TextBlock x:Name="txtProfileAvatarLetter" Text="?" FontSize="40" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0"/>
+                                                <Image x:Name="imgProfileAvatar" Width="86" Height="86" Stretch="UniformToFill" Visibility="Collapsed">
+                                                    <Image.Clip>
+                                                        <EllipseGeometry RadiusX="43" RadiusY="43" Center="43,43"/>
+                                                    </Image.Clip>
+                                                </Image>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center" Margin="24,0,0,0">
+                                            <TextBlock x:Name="txtUsernameLabel" Text="Username" Foreground="White" FontSize="30" FontWeight="ExtraBold"/>
+                                            <TextBlock x:Name="txtBalanceLabel" Text="Баланс: 0.00 ₴" Foreground="#00ADEF" FontSize="17" FontWeight="Bold" Margin="0,5,0,0"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                </StackPanel>
+                                </Border>
 
-                                <TextBlock Text="ПЕРСОНАЛІЗАЦІЯ" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,15"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,30">
-                                    <Button Content="ЗМІНИТИ АВАТАРКУ" Width="180" Height="40" Style="{StaticResource ModernButtonStyle}" Click="BtnChangeAvatar_Click"/>
-
-                                    <TextBlock Text="КОЛІР ОБВЕДЕННЯ:" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="30,0,15,0" FontSize="12" FontWeight="Bold"/>
-
-                                    <StackPanel x:Name="ColorPresetsPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
-                                        <Rectangle Width="26" Height="26" Fill="#00ADEF" RadiusX="13" RadiusY="13" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#00ADEF" Stroke="White" StrokeThickness="1"/>
-                                        <Rectangle Width="26" Height="26" Fill="#FF5555" RadiusX="13" RadiusY="13" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#FF5555" StrokeThickness="0"/>
-                                        <Rectangle Width="26" Height="26" Fill="#00D26A" RadiusX="13" RadiusY="13" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#00D26A" StrokeThickness="0"/>
-                                        <Rectangle Width="26" Height="26" Fill="#FFB900" RadiusX="13" RadiusY="13" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#FFB900" StrokeThickness="0"/>
-                                        <Rectangle Width="26" Height="26" Fill="#9D00FF" RadiusX="13" RadiusY="13" Cursor="Hand" MouseLeftButtonDown="ColorPreset_Click" Tag="#9D00FF" StrokeThickness="0"/>
-                                    </StackPanel>
-
-                                    <TextBox x:Name="txtHexColor" Width="80" Height="30" Text="#00ADEF" Foreground="White" Background="#2A2A2A" BorderBrush="#333333" BorderThickness="1" Padding="5" VerticalAlignment="Center" TextChanged="TxtHexColor_TextChanged"/>
-                                </StackPanel>
-                                <TextBlock Text="АКАУНТ ТА БЕЗПЕКА" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,20"/>
-
-                                <TextBlock Text="ЕЛЕКТРОННА ПОШТА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                                    <TextBox x:Name="txtProfileEmail" Width="400" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="TxtProfileEmail_TextChanged"/>
-                                    <TextBlock x:Name="iconEmailVerified" Text="✔️" Foreground="#00D26A" FontSize="20" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Пошта підтверджена"/>
-                                    <TextBlock x:Name="txtEmailError" Text="Така пошта вже прив'язана!" Foreground="#FF5555" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="15,0,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-
-                                <StackPanel x:Name="panelVerificationCode" Visibility="Collapsed" Width="400" HorizontalAlignment="Left" Margin="0,0,0,15">
-                                    <TextBlock Text="КОД ПІДТВЕРДЖЕННЯ З ЛИСТА" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                    <TextBox x:Name="txtVerificationCode" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="TxtVerificationCode_TextChanged"/>
-                                </StackPanel>
-
-                                <Button x:Name="btnBindEmail" Content="ПРИВ'ЯЗАТИ ПОШТУ" Width="220" Height="35" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,30" Click="BtnBindEmail_Click"/>
-
-                                <TextBlock Text="НОВИЙ ПАРОЛЬ" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                                    <PasswordBox x:Name="txtProfilePass" Width="400" Height="40" Style="{StaticResource ModernInputStyle}" PasswordChanged="TxtProfilePass_PasswordChanged"/>
-                                    <TextBlock x:Name="txtPasswordMessage" Text="Потрібна прив'язана пошта!" Foreground="#FF5555" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="15,0,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-                                <StackPanel x:Name="panelPasswordCode" Visibility="Collapsed" Width="400" HorizontalAlignment="Left" Margin="0,0,0,15">
-                                    <TextBlock Text="КОД ПІДТВЕРДЖЕННЯ З ЛИСТА" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                    <TextBox x:Name="txtPasswordVerificationCode" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="TxtPasswordVerificationCode_TextChanged"/>
-                                </StackPanel>
-
-                                <Button x:Name="btnUpdatePassword" Content="ОНОВИТИ ПАРОЛЬ" Width="180" Height="35" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,30" Click="BtnUpdatePassword_Click"/>
-
-                                <Separator Background="#333333" Margin="0,10,0,30"/>
-
-                                <TextBlock Text="ДЕТАЛІ ДОСТАВКИ ЗА ЗАМОВЧУВАННЯМ (ДЛЯ МЕРЧУ)" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,15"/>
-
-                                <TextBlock Text="ПІБ ОТРИМУВАЧА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                <TextBox x:Name="txtRecipientName" Height="40" Width="400" HorizontalAlignment="Left" Margin="0,0,0,15" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: Сафрюк Іван Іванович" TextChanged="DeliveryField_TextChanged"/>
-
-                                <UniformGrid Columns="2" Margin="0,0,0,15" Width="400" HorizontalAlignment="Left">
-                                    <StackPanel Margin="0,0,10,0">
-                                        <TextBlock Text="МІСТО" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                        <TextBox x:Name="txtCity" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="DeliveryField_TextChanged"/>
-                                    </StackPanel>
-                                    <StackPanel Margin="10,0,0,0">
-                                        <TextBlock Text="ПОШТОВИЙ ІНДЕКС" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                        <TextBox x:Name="txtZip" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="DeliveryField_TextChanged"/>
-                                    </StackPanel>
-                                </UniformGrid>
-
-                                <TextBlock Text="ВІДДІЛЕННЯ ПОШТИ / АДРЕСА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                <TextBox x:Name="txtPostOffice" Height="40" Width="400" HorizontalAlignment="Left" Margin="0,0,0,15" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: Нова Пошта №5" TextChanged="DeliveryField_TextChanged"/>
-
-                                <TextBlock Text="НОМЕР ТЕЛЕФОНУ" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-                                <TextBox x:Name="txtPhone" Height="40" Margin="0,0,0,18" Width="400" HorizontalAlignment="Left" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: +380991234567" TextChanged="DeliveryField_TextChanged"/>
-
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,35">
-                                    <Button x:Name="btnSaveDelivery" Content="ЗБЕРЕГТИ ДАНІ ДОСТАВКИ" Width="230" Height="38" IsEnabled="False" Style="{StaticResource ModernButtonStyle}" Click="BtnSaveDelivery_Click"/>
-                                    <TextBlock x:Name="txtDeliveryStatus" Text="" Foreground="#00D26A" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="15,0,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-
-                                <Separator Background="#333333" Margin="0,0,0,28"/>
-
-                                <!-- Партнерська програма: заявка на статус розробника -->
-                                <TextBlock Text="ПАРТНЕРСЬКА ПРОГРАМА NOVAGAMES" Foreground="#666666" FontSize="11" FontWeight="Bold" Margin="5,0,0,14"/>
-
-                                <Border Background="#181818" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="10"
-                                        Padding="18" MaxWidth="540" HorizontalAlignment="Left" Margin="0,0,0,30">
+                                <!-- Картка 1: Персоналізація -->
+                                <Border Background="#1F1F1F" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12" Padding="22,18" Margin="0,0,0,16">
                                     <StackPanel>
+                                        <TextBlock Text="ПЕРСОНАЛІЗАЦІЯ" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="0,0,0,14"/>
+                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="ЗМІНИТИ АВАТАРКУ" Width="185" Height="38" Style="{StaticResource ModernButtonStyle}" Click="BtnChangeAvatar_Click" Margin="0,0,24,6"/>
+
+                                            <TextBlock Text="КОЛІР ОБВЕДЕННЯ:" Foreground="#A0A0A0" VerticalAlignment="Center" Margin="0,0,12,6" FontSize="11.5" FontWeight="Bold"/>
+
+                                            <StackPanel x:Name="ColorPresetsPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,6">
+                                                <Rectangle Width="24" Height="24" Fill="#00ADEF" RadiusX="12" RadiusY="12" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#00ADEF" Stroke="White" StrokeThickness="1"/>
+                                                <Rectangle Width="24" Height="24" Fill="#FF5555" RadiusX="12" RadiusY="12" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#FF5555" StrokeThickness="0"/>
+                                                <Rectangle Width="24" Height="24" Fill="#00D26A" RadiusX="12" RadiusY="12" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#00D26A" StrokeThickness="0"/>
+                                                <Rectangle Width="24" Height="24" Fill="#FFB900" RadiusX="12" RadiusY="12" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#FFB900" StrokeThickness="0"/>
+                                                <Rectangle Width="24" Height="24" Fill="#9D00FF" RadiusX="12" RadiusY="12" Cursor="Hand" Margin="0,0,8,0" MouseLeftButtonDown="ColorPreset_Click" Tag="#9D00FF" StrokeThickness="0"/>
+                                            </StackPanel>
+
+                                            <TextBox x:Name="txtHexColor" Width="88" Height="34" Text="#00ADEF" Padding="8,0" VerticalAlignment="Center" Margin="0,0,0,6" TextChanged="TxtHexColor_TextChanged"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Картка 2: Акаунт та безпека -->
+                                <Border Background="#1F1F1F" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12" Padding="22,18" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Text="АКАУНТ ТА БЕЗПЕКА" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                                        <TextBlock Text="ЕЛЕКТРОННА ПОШТА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <TextBox x:Name="txtProfileEmail" Width="400" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="TxtProfileEmail_TextChanged"/>
+                                            <TextBlock x:Name="iconEmailVerified" Text="✓ Підтверджено" Foreground="#00D26A" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="14,0,0,0" Visibility="Collapsed" ToolTip="Пошта підтверджена"/>
+                                            <TextBlock x:Name="txtEmailError" Text="Така пошта вже прив'язана!" Foreground="#FF5555" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="14,0,0,0" Visibility="Collapsed"/>
+                                        </StackPanel>
+
+                                        <StackPanel x:Name="panelVerificationCode" Visibility="Collapsed" Width="400" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                            <TextBlock Text="КОД ПІДТВЕРДЖЕННЯ З ЛИСТА" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                            <TextBox x:Name="txtVerificationCode" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="TxtVerificationCode_TextChanged"/>
+                                        </StackPanel>
+
+                                        <Button x:Name="btnBindEmail" Content="ПРИВ'ЯЗАТИ ПОШТУ" Width="220" Height="38" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,20" Click="BtnBindEmail_Click"/>
+
+                                        <Separator Background="#2C2C2C" Margin="0,0,0,18"/>
+
+                                        <TextBlock Text="НОВИЙ ПАРОЛЬ" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <PasswordBox x:Name="txtProfilePass" Width="400" Height="40" Style="{StaticResource ModernInputStyle}" PasswordChanged="TxtProfilePass_PasswordChanged"/>
+                                            <TextBlock x:Name="txtPasswordMessage" Text="Потрібна прив'язана пошта!" Foreground="#FF5555" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="14,0,0,0" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                        <StackPanel x:Name="panelPasswordCode" Visibility="Collapsed" Width="400" HorizontalAlignment="Left" Margin="0,0,0,12">
+                                            <TextBlock Text="КОД ПІДТВЕРДЖЕННЯ З ЛИСТА" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                            <TextBox x:Name="txtPasswordVerificationCode" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="TxtPasswordVerificationCode_TextChanged"/>
+                                        </StackPanel>
+
+                                        <Button x:Name="btnUpdatePassword" Content="ОНОВИТИ ПАРОЛЬ" Width="200" Height="38" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Left" Click="BtnUpdatePassword_Click"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Картка 3: Деталі доставки -->
+                                <Border Background="#1F1F1F" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12" Padding="22,18" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Text="ДЕТАЛІ ДОСТАВКИ ЗА ЗАМОВЧУВАННЯМ (ДЛЯ МЕРЧУ)" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                                        <TextBlock Text="ПІБ ОТРИМУВАЧА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                        <TextBox x:Name="txtRecipientName" Height="40" Width="440" HorizontalAlignment="Left" Margin="0,0,0,12" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: Сафрюк Іван Іванович" TextChanged="DeliveryField_TextChanged"/>
+
+                                        <UniformGrid Columns="2" Margin="0,0,0,12" Width="440" HorizontalAlignment="Left">
+                                            <StackPanel Margin="0,0,8,0">
+                                                <TextBlock Text="МІСТО" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                                <TextBox x:Name="txtCity" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="DeliveryField_TextChanged"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="8,0,0,0">
+                                                <TextBlock Text="ПОШТОВИЙ ІНДЕКС" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                                <TextBox x:Name="txtZip" Height="40" Style="{StaticResource ModernInputStyle}" TextChanged="DeliveryField_TextChanged"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+
+                                        <TextBlock Text="ВІДДІЛЕННЯ ПОШТИ / АДРЕСА" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                        <TextBox x:Name="txtPostOffice" Height="40" Width="440" HorizontalAlignment="Left" Margin="0,0,0,12" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: Нова Пошта №5" TextChanged="DeliveryField_TextChanged"/>
+
+                                        <TextBlock Text="НОМЕР ТЕЛЕФОНУ" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="2,0,0,5"/>
+                                        <TextBox x:Name="txtPhone" Height="40" Margin="0,0,0,16" Width="440" HorizontalAlignment="Left" Style="{StaticResource ModernInputStyle}" ToolTip="Наприклад: +380991234567" TextChanged="DeliveryField_TextChanged"/>
+
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="btnSaveDelivery" Content="ЗБЕРЕГТИ ДАНІ ДОСТАВКИ" Width="230" Height="38" IsEnabled="False" Style="{StaticResource ModernButtonStyle}" Click="BtnSaveDelivery_Click"/>
+                                            <TextBlock x:Name="txtDeliveryStatus" Text="" Foreground="#00D26A" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="15,0,0,0" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Картка 4: Партнерська програма -->
+                                <Border Background="#1F1F1F" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="12"
+                                        Padding="22,18" Margin="0,0,0,22">
+                                    <StackPanel>
+                                        <TextBlock Text="ПАРТНЕРСЬКА ПРОГРАМА NOVAGAMES" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="0,0,0,12"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Ellipse x:Name="dotDevStatus" Width="8" Height="8" Fill="#888888" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                            <TextBlock x:Name="txtDevStatusHeader" Text="СТАТУС РОЗРОБНИКА" Foreground="White" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="txtDevStatusHeader" Text="СТАТУС РОЗРОБНИКА" Foreground="White" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
                                         </StackPanel>
 
                                         <TextBlock x:Name="txtDevStatusDesc"
                                                    Text="Отримайте доступ до Порталу розробника, щоб подавати власні ігри на модерацію та публікувати їх у магазині NovaGames."
-                                                   Foreground="#999999" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                                   Foreground="#999999" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,14"/>
 
                                         <Border x:Name="borderDevAdminReason" Background="#2B1616" BorderBrush="#FF5555" BorderThickness="1"
-                                                CornerRadius="8" Padding="12,8" Margin="0,0,0,12" Visibility="Collapsed">
+                                                CornerRadius="8" Padding="12,8" Margin="0,0,0,14" Visibility="Collapsed">
                                             <TextBlock x:Name="txtDevAdminReason" Text="" Foreground="#FF9999" FontSize="12" TextWrapping="Wrap"/>
                                         </Border>
 
@@ -229,11 +212,11 @@
                                                     Visibility="Collapsed" Margin="0,0,10,6"/>
 
                                             <Button x:Name="btnRefreshDevStatus" Content="↻ Перевірити статус" Height="38"
-                                                    Background="#252525" Foreground="White" FontWeight="Bold" FontSize="12" Cursor="Hand"
+                                                    Background="#2A2A2A" Foreground="White" FontWeight="Bold" FontSize="12" Cursor="Hand"
                                                     Click="BtnRefreshDevStatus_Click" Visibility="Collapsed" Margin="0,0,0,6">
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="16" Padding="14,8">
+                                                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="#3E3E3E" BorderThickness="1" CornerRadius="18" Padding="16,8">
                                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Border>
                                                         <ControlTemplate.Triggers>
@@ -248,9 +231,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Separator Background="#333333" Margin="0,0,0,30"/>
-
-                                <Button Content="ВИЙТИ З АКАУНТА" Width="200" Height="45" Style="{StaticResource ModernRedButtonStyle}" HorizontalAlignment="Left" Margin="0,0,0,50" Click="BtnLogout_Click"/>
+                                <Button Content="ВИЙТИ З АКАУНТА" Width="210" Height="42" Style="{StaticResource ModernRedButtonStyle}" HorizontalAlignment="Left" Margin="0,4,0,40" Click="BtnLogout_Click"/>
 
                             </StackPanel>
                         </ScrollViewer>

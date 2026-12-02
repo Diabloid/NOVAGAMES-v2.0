@@ -70,10 +70,6 @@
                         <ScaleTransform ScaleX="1" ScaleY="1"/>
                     </Border.RenderTransform>
 
-                    <Border.Effect>
-                        <DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="4" Opacity="0.4"/>
-                    </Border.Effect>
-
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -140,22 +136,20 @@
                                 <EventTrigger RoutedEvent="UIElement.MouseEnter">
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.01" Duration="0:0:0.2"/>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.01" Duration="0:0:0.2"/>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="25" Duration="0:0:0.2"/>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)" To="0.7" Duration="0:0:0.2"/>
-                                            <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#00ADEF" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.008" Duration="0:0:0.14"/>
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.008" Duration="0:0:0.14"/>
+                                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#2B2B2B" Duration="0:0:0.14"/>
+                                            <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#00ADEF" Duration="0:0:0.14"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </EventTrigger>
                                 <EventTrigger RoutedEvent="UIElement.MouseLeave">
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="12" Duration="0:0:0.2"/>
-                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)" To="0.4" Duration="0:0:0.2"/>
-                                            <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#333333" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14"/>
+                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14"/>
+                                            <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#252525" Duration="0:0:0.14"/>
+                                            <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#333333" Duration="0:0:0.14"/>
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </EventTrigger>
@@ -245,9 +239,6 @@
                 </StackPanel>
 
                 <Border x:Name="ModSlidingIndicator" Height="3" Background="#00ADEF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="0">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#00ADEF" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/>
-                    </Border.Effect>
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="ModIndicatorTransform" X="0"/>
                     </Border.RenderTransform>
@@ -267,9 +258,14 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <Grid>
                         <StackPanel x:Name="panelNoUserSelected" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,120,0,0">
-                            <TextBlock Text="🛡️" FontSize="52" Foreground="#333333" HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                            <TextBlock Text="ОБЕРІТЬ КОРИСТУВАЧА" Foreground="#777777" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Щоб переглянути статус обмежень, видати бан або мут" Foreground="#555555" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <Border Width="72" Height="72" CornerRadius="36" Background="#202020" BorderBrush="#323232" BorderThickness="1.5" HorizontalAlignment="Center" Margin="0,0,0,16">
+                                <Path Width="28" Height="32" Stretch="Uniform"
+                                      Stroke="#00ADEF" StrokeThickness="2" StrokeLineJoin="Round"
+                                      Data="M 12,1 L 22,5 L 22,12 C 22,18.5 17.6,23.5 12,25 C 6.4,23.5 2,18.5 2,12 L 2,5 Z"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="ОБЕРІТЬ КОРИСТУВАЧА" Foreground="#CCCCCC" FontWeight="Bold" FontSize="14.5" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Щоб переглянути статус обмежень, видати бан або мут" Foreground="#6E6E6E" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
 
                         <StackPanel x:Name="panelUserActions" Visibility="Collapsed">
@@ -324,9 +320,12 @@
                     </Grid.ColumnDefinitions>
 
                     <Grid Grid.Column="0" Margin="0,0,12,0">
-                        <TextBox x:Name="txtSearchUsers" Height="36" Style="{StaticResource ModernInputStyle}" Padding="34,0,10,0" TextChanged="TxtSearchUsers_TextChanged"/>
-                        <TextBlock Text="🔍" Foreground="#888888" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"/>
-                        <TextBlock Text="Пошук користувача за ніком або поштою..." Foreground="#555555" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="34,0,0,0" IsHitTestVisible="False">
+                        <TextBox x:Name="txtSearchUsers" Height="36" Style="{StaticResource ModernInputStyle}" Padding="36,0,10,0" TextChanged="TxtSearchUsers_TextChanged"/>
+                        <Path IsHitTestVisible="False" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="#888888" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M 6,1 A 5,5 0 1,0 6,11 A 5,5 0 1,0 6,1 M 10,10 L 13.5,13.5"
+                              VerticalAlignment="Center" HorizontalAlignment="Left" Margin="13,0,0,0"/>
+                        <TextBlock Text="Пошук користувача за ніком або поштою..." Foreground="#555555" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="36,0,0,0" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -353,7 +352,10 @@
                 </Grid>
 
                 <ListBox x:Name="listModUsers" Grid.Row="1" Background="Transparent" BorderThickness="0"
-                         ScrollViewer.CanContentScroll="False"
+                         ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.ScrollUnit="Pixel"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
                          ItemTemplate="{StaticResource ModUserItemTemplate}" SelectionChanged="ListModUsers_SelectionChanged"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
                     <ListBox.ItemContainerStyle>

@@ -19,6 +19,25 @@ namespace NovaGames.UI.Services
             _httpClient = httpClient;
         }
 
+        public async Task<List<SubscriptionPoolGameDto>> GetPlanIncludedGamesAsync(int subscriptionProductId)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"subscriptions/plans/{subscriptionProductId}/games");
+                if (response.IsSuccessStatusCode)
+                {
+                    return await response.Content.ReadFromJsonAsync<List<SubscriptionPoolGameDto>>(JsonOptions)
+                        ?? new List<SubscriptionPoolGameDto>();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"SubscriptionApiService.GetPlanIncludedGamesAsync error: {ex.Message}");
+            }
+
+            return new List<SubscriptionPoolGameDto>();
+        }
+
         public async Task<List<UserSubscriptionResponseDto>> GetMySubscriptionsAsync()
         {
             try

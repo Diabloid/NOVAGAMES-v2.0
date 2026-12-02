@@ -60,11 +60,8 @@
     </UserControl.Resources>
 
     <Grid Background="#121212" ClipToBounds="True">
-        <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MaxWidth="1200" 
-                Background="#1A1A1A" BorderBrush="#00ADEF" BorderThickness="2,0,2,0">
-            <Border.Effect>
-                <DropShadowEffect Color="#00ADEF" BlurRadius="40" ShadowDepth="0" Opacity="0.3"/>
-            </Border.Effect>
+        <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MaxWidth="1200"
+                Background="#181818" BorderBrush="#00ADEF" BorderThickness="1.5,0,1.5,0">
 
             <Grid>
                 <Rectangle Height="12" VerticalAlignment="Top" Panel.ZIndex="100" Margin="-2,0,-2,0">
@@ -81,10 +78,19 @@
                     <StackPanel>
                         <TextBlock Text="КОШИК" Foreground="White" FontSize="42" FontWeight="Bold" Margin="0,0,0,30"/>
 
-                        <StackPanel x:Name="panelEmptyCart" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,50,0,0">
-                            <TextBlock Text="🛒" FontSize="80" Foreground="#333333" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                            <TextBlock Text="Ваш кошик наразі порожній." Foreground="#AAAAAA" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                            <Button Content="ПОВЕРНУТИСЯ ДО МАГАЗИНУ" Style="{StaticResource ModernButtonStyle}" Width="250" Height="45" Margin="0,30,0,0" Click="BtnGoToStore_Click"/>
+                        <StackPanel x:Name="panelEmptyCart" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,60,0,0">
+                            <Border Width="96" Height="96" CornerRadius="48" Background="#202020" BorderBrush="#303030" BorderThickness="1.5" HorizontalAlignment="Center" Margin="0,0,0,22">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#00ADEF" BlurRadius="22" ShadowDepth="0" Opacity="0.16"/>
+                                </Border.Effect>
+                                <Path Width="40" Height="36" Stretch="Uniform"
+                                      Stroke="#00ADEF" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M 1,1 L 4,1 L 6.5,11 L 16.5,11 L 18.5,4 L 5,4 M 8,14.5 A 1,1 0 1,1 7.9,14.5 M 15,14.5 A 1,1 0 1,1 14.9,14.5"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Ваш кошик наразі порожній" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Додайте ігри, мерч або підписку Nova Pass з каталогу магазину." Foreground="#888888" FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                            <Button Content="ПОВЕРНУТИСЯ ДО МАГАЗИНУ" Style="{StaticResource ModernButtonStyle}" Width="260" Height="44" Margin="0,26,0,0" Click="BtnGoToStore_Click"/>
                         </StackPanel>
 
                         <Grid x:Name="gridCartContent">
@@ -97,17 +103,13 @@
                                 <ItemsControl x:Name="listCartItems">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#252525" CornerRadius="10" BorderBrush="#333333" BorderThickness="1" 
-                                                    Margin="15,0,0,15" Padding="15" Cursor="Hand"
+                                            <Border Background="#202020" CornerRadius="12" BorderBrush="#2F2F2F" BorderThickness="1"
+                                                    Margin="6,0,0,14" Padding="15" Cursor="Hand"
                                                     RenderTransformOrigin="0.5,0.5" MouseLeftButtonUp="Card_Click">
 
                                                 <Border.RenderTransform>
                                                     <ScaleTransform ScaleX="1" ScaleY="1"/>
                                                 </Border.RenderTransform>
-
-                                                <Border.Effect>
-                                                    <DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="4" Opacity="0.4"/>
-                                                </Border.Effect>
 
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -117,10 +119,12 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <Border Grid.Column="0" Width="140" Height="79" CornerRadius="6" ClipToBounds="True" BorderBrush="#333333" BorderThickness="1">
-                                                        <Border.Background>
-                                                            <ImageBrush ImageSource="{Binding ImagePath}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                                        </Border.Background>
+                                                    <Border Grid.Column="0" Width="149" Height="70" CornerRadius="7" Background="#161616" BorderBrush="#333333" BorderThickness="1">
+                                                        <Border CornerRadius="6">
+                                                            <Border.Background>
+                                                                <ImageBrush ImageSource="{Binding ImagePath}" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            </Border.Background>
+                                                        </Border>
                                                     </Border>
 
                                                     <StackPanel Grid.Column="1" Margin="20,0,15,0" VerticalAlignment="Center">
@@ -139,22 +143,20 @@
                                                             <EventTrigger RoutedEvent="MouseEnter">
                                                                 <BeginStoryboard>
                                                                     <Storyboard>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.01" Duration="0:0:0.2"/>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.01" Duration="0:0:0.2"/>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="25" Duration="0:0:0.2"/>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)" To="0.7" Duration="0:0:0.2"/>
-                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#00ADEF" Duration="0:0:0.2"/>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.008" Duration="0:0:0.14"/>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.008" Duration="0:0:0.14"/>
+                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#262626" Duration="0:0:0.14"/>
+                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#00ADEF" Duration="0:0:0.14"/>
                                                                     </Storyboard>
                                                                 </BeginStoryboard>
                                                             </EventTrigger>
                                                             <EventTrigger RoutedEvent="MouseLeave">
                                                                 <BeginStoryboard>
                                                                     <Storyboard>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="12" Duration="0:0:0.2"/>
-                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)" To="0.4" Duration="0:0:0.2"/>
-                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#333333" Duration="0:0:0.2"/>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14"/>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14"/>
+                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#202020" Duration="0:0:0.14"/>
+                                                                        <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#2F2F2F" Duration="0:0:0.14"/>
                                                                     </Storyboard>
                                                                 </BeginStoryboard>
                                                             </EventTrigger>
@@ -168,10 +170,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
-                                <Border Background="#252525" CornerRadius="10" BorderBrush="#333333" BorderThickness="1" Padding="25">
-                                    <Border.Effect>
-                                        <DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="4" Opacity="0.4"/>
-                                    </Border.Effect>
+                                <Border Background="#202020" CornerRadius="12" BorderBrush="#2F2F2F" BorderThickness="1" Padding="25">
 
                                     <StackPanel>
                                         <TextBlock Text="ПІДСУМОК ЗАМОВЛЕННЯ" Foreground="#AAAAAA" FontSize="14" FontWeight="Bold" Margin="0,0,0,20"/>
@@ -199,30 +198,27 @@
                                         <StackPanel x:Name="panelCardDetails" Visibility="Collapsed" Margin="0,15,0,15">
                                             <TextBlock Text="ДАНІ БАНКІВСЬКОЇ КАРТКИ (СТАНДАРТ STRIPE PCI)" Foreground="#00ADEF" FontSize="11" FontWeight="Bold" Margin="0,0,0,10"/>
 
-                                            <TextBlock Text="Номер картки (Тестова: 4242 4242 4242 4242)" Foreground="#AAAAAA" FontSize="12" Margin="0,0,0,5"/>
-                                            <Border Background="#252525" CornerRadius="8" BorderBrush="#333333" BorderThickness="1" Height="45" Margin="0,0,0,15">
-                                                <TextBox x:Name="txtCheckoutCardNumber" Background="Transparent" Foreground="White" FontSize="16" BorderThickness="0" VerticalContentAlignment="Center" Margin="10,0" MaxLength="19"/>
-                                            </Border>
+                                            <TextBlock Text="Номер картки (Тестова: 4242 4242 4242 4242)" Foreground="#AAAAAA" FontSize="12" Margin="0,0,0,6"/>
+                                            <TextBox x:Name="txtCheckoutCardNumber" Height="42" Background="#171717" FontSize="15"
+                                                     Style="{StaticResource ModernInputStyle}" Padding="12,0" Margin="0,0,0,14" MaxLength="19"/>
 
-                                            <Grid Margin="0,0,0,15">
+                                            <Grid Margin="0,0,0,14">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="15"/>
+                                                    <ColumnDefinition Width="12"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
 
                                                 <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="Термін дії (ММ/РР)" Foreground="#AAAAAA" FontSize="12" Margin="0,0,0,5"/>
-                                                    <Border Background="#252525" CornerRadius="8" BorderBrush="#333333" BorderThickness="1" Height="45">
-                                                        <TextBox x:Name="txtCheckoutCardExpiry" Background="Transparent" Foreground="White" FontSize="16" BorderThickness="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" MaxLength="5" TextChanged="TxtCardExpiry_TextChanged"/>
-                                                    </Border>
+                                                    <TextBlock Text="Термін дії (ММ/РР)" Foreground="#AAAAAA" FontSize="12" Margin="0,0,0,6"/>
+                                                    <TextBox x:Name="txtCheckoutCardExpiry" Height="42" Background="#171717" FontSize="15"
+                                                             Style="{StaticResource ModernInputStyle}" HorizontalContentAlignment="Center" MaxLength="5" TextChanged="TxtCardExpiry_TextChanged"/>
                                                 </StackPanel>
 
                                                 <StackPanel Grid.Column="2">
-                                                    <TextBlock Text="CVV" Foreground="#AAAAAA" FontSize="12" Margin="0,0,0,5"/>
-                                                    <Border Background="#252525" CornerRadius="8" BorderBrush="#333333" BorderThickness="1" Height="45">
-                                                        <TextBox x:Name="txtCheckoutCardCvv" Background="Transparent" Foreground="White" FontSize="16" BorderThickness="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" MaxLength="3"/>
-                                                    </Border>
+                                                    <TextBlock Text="CVV" Foreground="#AAAAAA" FontSize="12" Margin="0,0,0,6"/>
+                                                    <TextBox x:Name="txtCheckoutCardCvv" Height="42" Background="#171717" FontSize="15"
+                                                             Style="{StaticResource ModernInputStyle}" HorizontalContentAlignment="Center" MaxLength="3"/>
                                                 </StackPanel>
                                             </Grid>
                                         </StackPanel>

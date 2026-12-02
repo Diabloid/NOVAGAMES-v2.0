@@ -440,18 +440,19 @@ namespace NovaGames.UI.Views
             MoveIndicatorTo(selectedTab);
 
             // ЛОГІКА ПЕРЕМИКАННЯ КОНТЕНТУ
+            UIElement? activeTarget = null;
             if (selectedTab == rbSettings)
             {
-                // Показуємо налаштування, ховаємо інші вкладки
                 if (SettingsContentGrid != null) SettingsContentGrid.Visibility = Visibility.Visible;
                 if (DynamicTabContent != null) DynamicTabContent.Visibility = Visibility.Collapsed;
+                activeTarget = SettingsContentGrid;
                 SyncDeliveryFieldsFromSession();
             }
             else if (selectedTab == rbSubs)
             {
-                // Ховаємо налаштування, показуємо підписки
                 SettingsContentGrid.Visibility = Visibility.Collapsed;
                 DynamicTabContent.Visibility = Visibility.Visible;
+                activeTarget = DynamicTabContent;
 
                 if (_subsView == null) _subsView = new SubscriptionsView();
                 DynamicTabContent.Content = _subsView;
@@ -459,13 +460,21 @@ namespace NovaGames.UI.Views
             }
             else if (selectedTab == rbPurchases)
             {
-                // Ховаємо налаштування, показуємо покупки
                 SettingsContentGrid.Visibility = Visibility.Collapsed;
                 DynamicTabContent.Visibility = Visibility.Visible;
+                activeTarget = DynamicTabContent;
 
                 if (_purchasesView == null) _purchasesView = new PurchasesView();
                 DynamicTabContent.Content = _purchasesView;
                 _ = _purchasesView.LoadOrdersAsync();
+            }
+
+            if (activeTarget != null)
+            {
+                activeTarget.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(150))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                });
             }
         }
 

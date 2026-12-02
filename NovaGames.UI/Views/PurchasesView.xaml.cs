@@ -51,8 +51,9 @@ namespace NovaGames.UI.Views
 
             var filtered = _currentFilter switch
             {
+                "subscriptions" => _allOrders.Where(o => o.Items.Any(i => i.ProductType == "Subscription")).ToList(),
                 "physical" => _allOrders.Where(o => o.HasPhysicalItems).ToList(),
-                "digital" => _allOrders.Where(o => !o.HasPhysicalItems).ToList(),
+                "digital" => _allOrders.Where(o => o.Items.Any(i => i.ProductType == "Digital")).ToList(),
                 _ => _allOrders
             };
 

@@ -88,7 +88,7 @@
                     <ControlTemplate TargetType="Expander">
                         <StackPanel>
                             <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" 
-                                          Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                          Background="Transparent" BorderThickness="0" Cursor="Hand" Foreground="#00ADEF" FocusVisualStyle="{x:Null}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border x:Name="headerBorder" Background="Transparent" Padding="5,5,10,5">

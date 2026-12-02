@@ -309,43 +309,34 @@ namespace NovaGames.UI
 
         private void MainWindow_StateChanged(object sender, EventArgs e)
         {
-            // Якщо вікно розгортається (перестає бути Minimized)
             if (this.WindowState != WindowState.Minimized)
             {
-                // 1. Вбиваємо стару анімацію і повертаємо 100% прозорості
-                this.BeginAnimation(UIElement.OpacityProperty, null);
-                this.Opacity = 1;
-
-                // 2. Якщо вікно було на весь екран до згортання — повертаємо його на весь екран!
                 if (this.WindowState == WindowState.Normal && _previousState == WindowState.Maximized)
                 {
                     this.WindowState = WindowState.Maximized;
-                    _previousState = WindowState.Normal; // Очищаємо пам'ять
+                    _previousState = WindowState.Normal;
+                }
+
+                if (btnMaximize != null)
+                {
+                    btnMaximize.Content = this.WindowState == WindowState.Maximized ? "❐" : "☐";
                 }
             }
         }
 
-        // Плавне розгортання на весь екран / у вікно
+        // Миттєве нативне розгортання на весь екран / у вікно (працює з апаратним GPU-прискоренням)
         private void ToggleMaximize()
         {
-            var fadeOut = new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(80));
-            fadeOut.Completed += (s, ev) =>
+            if (this.WindowState == WindowState.Normal)
             {
-                if (this.WindowState == WindowState.Normal)
-                {
-                    this.WindowState = WindowState.Maximized;
-                    btnMaximize.Content = "❐";
-                }
-                else
-                {
-                    this.WindowState = WindowState.Normal;
-                    btnMaximize.Content = "☐";
-                }
-
-                var fadeIn = new DoubleAnimation(0.5, 1, TimeSpan.FromMilliseconds(150));
-                this.BeginAnimation(UIElement.OpacityProperty, fadeIn);
-            };
-            this.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+                this.WindowState = WindowState.Maximized;
+                btnMaximize.Content = "❐";
+            }
+            else
+            {
+                this.WindowState = WindowState.Normal;
+                btnMaximize.Content = "☐";
+            }
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
@@ -354,31 +345,48 @@ namespace NovaGames.UI
             MyNotifyIcon.ShowBalloonTip("Nova Games", "Додаток працює у фоновому режимі.", Hardcodet.Wpf.TaskbarNotification.BalloonIcon.Info);
         }
 
+        private void SetMainContentAnimated(UserControl view)
+        {
+            if (ReferenceEquals(MainContent.Content, view)) return;
+
+            MainContent.Content = view;
+
+            if (!IsLoaded) return;
+
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            var fadeAnim = new DoubleAnimation(0.45, 1.0, TimeSpan.FromMilliseconds(130))
+            {
+                EasingFunction = ease
+            };
+            var slideAnim = new DoubleAnimation(6.0, 0.0, TimeSpan.FromMilliseconds(130))
+            {
+                EasingFunction = ease
+            };
+
+            MainContent.BeginAnimation(OpacityProperty, fadeAnim);
+            MainContentTransform.BeginAnimation(TranslateTransform.YProperty, slideAnim);
+        }
+
         private void BtnUserProfile_Click(object sender, RoutedEventArgs e)
         {
-            // 1. Відкриваємо сторінку профілю
             if (_profileView == null) { _profileView = new ProfileView(); }
-            MainContent.Content = _profileView;
+            SetMainContentAnimated(_profileView);
 
-            // 2. Примусово знімаємо виділення з усіх RadioButton
             btnNavStore.IsChecked = false;
             btnNavLibrary.IsChecked = false;
+            btnNavDeveloper.IsChecked = false;
             btnNavModeration.IsChecked = false;
             btnNavAdmin.IsChecked = false;
 
-            // 3. Ховаємо синій індикатор (щоб він не висів під пустою вкладкою)
-            // Знімаємо блок від старої анімації(якщо вона була)
             SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, null);
-
-            // Робимо плавну анімацію зникнення лінії (вона стягнеться в 0 за 150 мілісекунд)
-            var hideAnim = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(150));
+            var hideAnim = new DoubleAnimation(0, TimeSpan.FromMilliseconds(150));
             SlidingIndicator.BeginAnimation(FrameworkElement.WidthProperty, hideAnim);
         }
 
         public void NavigateToPurchases()
         {
             if (_profileView == null) { _profileView = new ProfileView(); }
-            MainContent.Content = _profileView;
+            SetMainContentAnimated(_profileView);
             _profileView.OpenPurchasesTab();
             ClearTopNavSelection();
         }
@@ -386,7 +394,7 @@ namespace NovaGames.UI
         public void NavigateToSubscriptions()
         {
             if (_profileView == null) { _profileView = new ProfileView(); }
-            MainContent.Content = _profileView;
+            SetMainContentAnimated(_profileView);
             _profileView.OpenSubscriptionsTab();
             ClearTopNavSelection();
         }
@@ -472,7 +480,7 @@ namespace NovaGames.UI
         {
             RestoreFromTray();
             if (_profileView == null) _profileView = new ProfileView();
-            MainContent.Content = _profileView;
+            SetMainContentAnimated(_profileView);
             ClearTopNavSelection();
         }
 
@@ -560,7 +568,7 @@ namespace NovaGames.UI
             else
                 _ = _developerPortalView.LoadMyGamesAsync();
 
-            MainContent.Content = _developerPortalView;
+            SetMainContentAnimated(_developerPortalView);
             MoveIndicatorTo(btnNavDeveloper);
         }
 
@@ -611,29 +619,29 @@ namespace NovaGames.UI
                 if (btn.Name == "btnNavStore")
                 {
                     if (_storeView == null) _storeView = new StoreView();
-                    MainContent.Content = _storeView;
+                    SetMainContentAnimated(_storeView);
                 }
                 else if (btn.Name == "btnNavLibrary")
                 {
                     if (_libraryView == null) _libraryView = new LibraryView();
-                    MainContent.Content = _libraryView;
+                    SetMainContentAnimated(_libraryView);
                 }
                 else if (btn.Name == "btnNavDeveloper")
                 {
                     if (_developerPortalView == null) _developerPortalView = new DeveloperPortalView();
                     else _ = _developerPortalView.LoadMyGamesAsync();
-                    MainContent.Content = _developerPortalView;
+                    SetMainContentAnimated(_developerPortalView);
                 }
                 else if (btn.Name == "btnNavModeration")
                 {
                     if (_moderatorView == null) _moderatorView = new ModeratorView();
                     else _ = _moderatorView.RefreshCurrentTabAsync();
-                    MainContent.Content = _moderatorView;
+                    SetMainContentAnimated(_moderatorView);
                 }
                 else if (btn.Name == "btnNavAdmin")
                 {
                     if (_adminView == null) _adminView = new AdminView();
-                    MainContent.Content = _adminView;
+                    SetMainContentAnimated(_adminView);
                 }
             }
         }
@@ -650,7 +658,7 @@ namespace NovaGames.UI
             // Викликаємо асинхронний запит до API за свіжими даними
             _ = _gameDetailsView.LoadGameDataAsync(selectedGame.Id);
 
-            MainContent.Content = _gameDetailsView;
+            SetMainContentAnimated(_gameDetailsView);
         }
 
         // Обробник кліку по кошику
@@ -664,7 +672,7 @@ namespace NovaGames.UI
             }
 
             _cartView.LoadCart();
-            MainContent.Content = _cartView;
+            SetMainContentAnimated(_cartView);
         }
 
         // Цей метод можуть викликати інші вікна, щоб примусово відкрити кошик
@@ -678,7 +686,7 @@ namespace NovaGames.UI
             }
 
             _cartView.LoadCart();
-            MainContent.Content = _cartView;
+            SetMainContentAnimated(_cartView);
         }
 
         // Метод для примусового повернення в магазин (наприклад, з порожнього кошика)
@@ -687,16 +695,12 @@ namespace NovaGames.UI
             // Робимо кнопку магазину в хедері активною
             btnNavStore.IsChecked = true;
 
-            // Повертаємо лінію підкреслення (SlidingIndicator) до кнопки магазину
-            // Якщо в тебе є метод MoveIndicatorTo, можеш використати його, 
-            // або просто скинути анімацію (як ми робили в інших місцях)
-
             if (_storeView == null)
             {
                 _storeView = new StoreView();
             }
 
-            MainContent.Content = _storeView;
+            SetMainContentAnimated(_storeView);
         }
 
         // Глобальне перехоплення всіх кліків у вікні
@@ -713,7 +717,12 @@ namespace NovaGames.UI
         // 1. ВІДКРИТТЯ ВІКНА (Твій клік по плюсику в хідері - переконайся, що метод прив'язаний до кнопки)
         private async void BtnAddFunds_Click(object sender, RoutedEventArgs e)
         {
+            OverlayWallet.Opacity = 0;
             OverlayWallet.Visibility = Visibility.Visible;
+            OverlayWallet.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            });
 
             try
             {
@@ -953,7 +962,7 @@ namespace NovaGames.UI
                 _libraryView = new LibraryView();
             }
 
-            MainContent.Content = _libraryView;
+            SetMainContentAnimated(_libraryView);
 
             if (targetGameId.HasValue)
             {

@@ -5,80 +5,26 @@
         xmlns:helpers="clr-namespace:NovaGames.UI.Helpers"
         Title="Nova Games Store" Height="750" Width="1050"
         MinWidth="1050" MinHeight="750"
-        
-        Icon="/Assets/LOGO.ico" 
-        
+        Icon="/Assets/LOGO.ico"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        
-        MaxHeight="{Binding Source={x:Static SystemParameters.MaximizedPrimaryScreenHeight}}"
-        MaxWidth="{Binding Source={x:Static SystemParameters.MaximizedPrimaryScreenWidth}}">
+        WindowStyle="SingleBorderWindow" Background="#121212">
 
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="15" ResizeBorderThickness="15" CornerRadius="0" GlassFrameThickness="0"/>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <Style x:Key="DialogGrayButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" CornerRadius="20" Background="#333333">
-                            <Border.Effect>
-                                <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#444444"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ModernGrayButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" CornerRadius="20" BorderThickness="0" Background="#333333">
-                            <Border.Effect>
-                                <DropShadowEffect Color="Black" BlurRadius="15" ShadowDepth="3" Opacity="0.3"/>
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#444444"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#222222"/>
-                                <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <Style x:Key="DialogGrayButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernGrayButtonStyle}"/>
 
         <Style x:Key="HeaderMenuButtonStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#AAAAAA"/>
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#9E9E9E"/>
+            <Setter Property="FontSize" Value="14.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Margin" Value="10,0"/>
-            <Setter Property="Padding" Value="10,20"/>
+            <Setter Property="Margin" Value="8,0"/>
+            <Setter Property="Padding" Value="10,19"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="GroupName" Value="TopMenu"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -101,49 +47,19 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <Style TargetType="ToolTip">
-            <Setter Property="Background" Value="#1E1E1E"/>
-            <Setter Property="BorderBrush" Value="#333333"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="#DDDDDD"/>
-            <Setter Property="Placement" Value="Bottom"/>
-            <Setter Property="VerticalOffset" Value="5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToolTip">
-                        <Grid>
-                            <Border Background="{TemplateBinding Background}" CornerRadius="5">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="3" Opacity="0.5"/>
-                                </Border.Effect>
-                            </Border>
-
-                            <Border Background="{TemplateBinding Background}" 
-                                    BorderBrush="{TemplateBinding BorderBrush}" 
-                                    BorderThickness="{TemplateBinding BorderThickness}" 
-                                    CornerRadius="5" Padding="10,6" ClipToBounds="True">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
-    <!-- ГОЛОВНИЙ КОНТЕЙНЕР -->
-    <Border Background="#1E1E1E" BorderBrush="#333333">
+    <!-- ГОЛОВНИЙ КОНТЕЙНЕР (апаратний GPU-рендеринг без AllowsTransparency) -->
+    <Border Background="#141414" BorderBrush="#2E2E2E">
         <Border.Style>
             <Style TargetType="Border">
-                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="CornerRadius" Value="0"/>
                 <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="Margin" Value="10"/>
+                <Setter Property="Padding" Value="0"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
-                        <Setter Property="CornerRadius" Value="0"/>
                         <Setter Property="BorderThickness" Value="0"/>
-                        <Setter Property="Margin" Value="0"/>
+                        <Setter Property="Padding" Value="7"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -183,13 +99,19 @@
 
                         <Separator Style="{StaticResource DarkSeparatorStyle}"/>
 
-                        <MenuItem Header="Закрити програму" Click="Tray_Exit_Click" Foreground="#FF6B6B" Style="{StaticResource DarkMenuItemStyle}"/>
+                        <MenuItem Header="Закрити програму" Click="Tray_Exit_Click" Style="{StaticResource DarkDangerMenuItemStyle}"/>
                     </ContextMenu>
                 </tb:TaskbarIcon.ContextMenu>
             </tb:TaskbarIcon>
 
             <!-- ЗАГОЛОВОК (Header) -->
-            <Border Grid.Row="0" BorderBrush="#333333" BorderThickness="0,0,0,1" MouseDown="Header_MouseDown" Background="Transparent">
+            <Border Grid.Row="0" BorderBrush="#2A2A2A" BorderThickness="0,0,0,1" MouseDown="Header_MouseDown">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#1C1C1C" Offset="0"/>
+                        <GradientStop Color="#161616" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Grid Margin="20,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -214,10 +136,7 @@
                                 <RadioButton x:Name="btnNavAdmin" Content="АДМІН ПАНЕЛЬ" Style="{StaticResource HeaderMenuButtonStyle}" Checked="NavMenu_Checked" Visibility="Collapsed"/>
                             </StackPanel>
 
-                            <Border x:Name="SlidingIndicator" Height="3" Background="#00ADEF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="0">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#00ADEF" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/>
-                                </Border.Effect>
+                            <Border x:Name="SlidingIndicator" Height="3" CornerRadius="1.5" Background="#00ADEF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="0">
                                 <Border.RenderTransform>
                                     <TranslateTransform x:Name="IndicatorTransform" X="0"/>
                                 </Border.RenderTransform>
@@ -226,34 +145,43 @@
                     </StackPanel>
 
                     <!-- ПОЛЕ ПОШУКУ -->
-                    <Border x:Name="SearchBorder" Grid.Column="1" Background="#252525" CornerRadius="15" Height="35" MaxWidth="400" HorizontalAlignment="Stretch" Margin="20,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border x:Name="SearchBorder" Grid.Column="1" Background="#202020" CornerRadius="18" Height="36" MaxWidth="400" HorizontalAlignment="Stretch" Margin="20,0" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                <Setter Property="BorderBrush" Value="#2F2F2F"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="BorderBrush" Value="#454545"/>
+                                    </Trigger>
                                     <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                         <Setter Property="BorderBrush" Value="#00ADEF"/>
-                                        <Setter Property="Effect">
-                                            <Setter.Value>
-                                                <DropShadowEffect Color="#00ADEF" BlurRadius="10" ShadowDepth="0" Opacity="0.4"/>
-                                            </Setter.Value>
-                                        </Setter>
+                                        <Setter Property="Background" Value="#242424"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
 
                         <Grid>
-                            <TextBox x:Name="txtSearch" Background="Transparent" BorderThickness="0" Foreground="White" 
-             TextChanged="TxtSearch_TextChanged" PreviewMouseLeftButtonUp="TxtSearch_PreviewMouseLeftButtonUp"
-             VerticalContentAlignment="Center" Padding="35,0,15,0" FontSize="14"
-             CaretBrush="White" Style="{StaticResource ModernInputStyle}"/>
+                            <TextBox x:Name="txtSearch" Background="Transparent" BorderThickness="0" Foreground="White"
+                                     TextChanged="TxtSearch_TextChanged" PreviewMouseLeftButtonUp="TxtSearch_PreviewMouseLeftButtonUp"
+                                     VerticalContentAlignment="Center" Padding="36,0,15,0" FontSize="13.5"
+                                     CaretBrush="#00ADEF" SelectionBrush="#5500ADEF" FocusVisualStyle="{x:Null}">
+                                <TextBox.Template>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                                                      VerticalAlignment="Center"/>
+                                    </ControlTemplate>
+                                </TextBox.Template>
+                            </TextBox>
 
-                            <TextBlock IsHitTestVisible="False" Text="🔍" Foreground="#888888" FontSize="14" 
-               VerticalAlignment="Center" HorizontalAlignment="Left" Margin="12,0,0,0"/>
+                            <Path IsHitTestVisible="False" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="#888888" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M 6,1 A 5,5 0 1,0 6,11 A 5,5 0 1,0 6,1 M 10,10 L 13.5,13.5"
+                                  VerticalAlignment="Center" HorizontalAlignment="Left" Margin="13,0,0,0"/>
 
-                            <TextBlock IsHitTestVisible="False" Text="Пошук гри..." VerticalAlignment="Center" HorizontalAlignment="Left" Margin="35,0,0,0" Foreground="#666666">
+                            <TextBlock IsHitTestVisible="False" Text="Пошук гри..." VerticalAlignment="Center" HorizontalAlignment="Left" Margin="36,0,0,0" Foreground="#666666" FontSize="13.5">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -361,22 +289,26 @@
                             </StackPanel>
                         </Border>
 
-                        <Grid Width="40" Height="40" Margin="0,0,10,0">
+                        <Grid Width="42" Height="40" Margin="0,0,10,0">
 
-                            <Button x:Name="btnCart" Cursor="Hand" ToolTip="Кошик" Click="BtnCart_Click">
+                            <Button x:Name="btnCart" Cursor="Hand" ToolTip="Кошик" Click="BtnCart_Click" FocusVisualStyle="{x:Null}">
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="CartBg" Background="#252525" CornerRadius="15" Height="34">
-                                                        <TextBlock Text="🛒" FontSize="20" Foreground="#AAAAAA" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="icon"/>
+                                                    <Border x:Name="CartBg" Background="#222222" BorderBrush="#323232" BorderThickness="1" CornerRadius="17" Height="34" Width="38">
+                                                        <Path x:Name="icon" Width="17" Height="15" Stretch="Uniform"
+                                                              Stroke="#B0B0B0" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                              Data="M 1,1 L 4,1 L 6.5,11 L 16.5,11 L 18.5,4 L 5,4 M 8,14.5 A 1,1 0 1,1 7.9,14.5 M 15,14.5 A 1,1 0 1,1 14.9,14.5"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="icon" Property="Foreground" Value="White"/>
+                                                            <Setter TargetName="icon" Property="Stroke" Value="White"/>
                                                             <Setter TargetName="CartBg" Property="Background" Value="#00ADEF"/>
+                                                            <Setter TargetName="CartBg" Property="BorderBrush" Value="#00ADEF"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -387,59 +319,75 @@
                             </Button>
 
                             <Border x:Name="badge" Background="#FF5555" CornerRadius="8" MinWidth="16" Height="16" Padding="3,0"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0" 
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,1,0"
                                     Visibility="Collapsed" IsHitTestVisible="False">
-
-                                <TextBlock x:Name="txtBadgeCount" Text="1" FontSize="9" FontWeight="Bold" 
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#FF5555" BlurRadius="8" ShadowDepth="0" Opacity="0.6"/>
+                                </Border.Effect>
+                                <TextBlock x:Name="txtBadgeCount" Text="1" FontSize="9" FontWeight="Bold"
                                            Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
                             </Border>
 
                         </Grid>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,25,0">
+                        <Border Background="Transparent" CornerRadius="17" Padding="4,2,10,2" Margin="0,0,18,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#242424"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="HeaderAvatarBorder" Width="30" Height="30" CornerRadius="15" Background="#2A2A2A" BorderBrush="#00ADEF" BorderThickness="1.5" Margin="0,0,9,0">
+                                    <Grid>
+                                        <TextBlock x:Name="txtHeaderAvatarLetter" Text="?" Foreground="White" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
 
-                            <Border x:Name="HeaderAvatarBorder" Width="30" Height="30" CornerRadius="15" Background="#2A2A2A" BorderBrush="#00ADEF" BorderThickness="1" Margin="0,0,10,0">
-                                <Grid>
-                                    <TextBlock x:Name="txtHeaderAvatarLetter" Text="?" Foreground="White" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                                        <Image x:Name="imgHeaderAvatar" Width="27" Height="27" Stretch="UniformToFill" Visibility="Collapsed">
+                                            <Image.Clip>
+                                                <EllipseGeometry RadiusX="13.5" RadiusY="13.5" Center="13.5,13.5"/>
+                                            </Image.Clip>
+                                        </Image>
+                                    </Grid>
+                                </Border>
 
-                                    <Image x:Name="imgHeaderAvatar" Width="28" Height="28" Stretch="UniformToFill" Visibility="Collapsed">
-                                        <Image.Clip>
-                                            <EllipseGeometry RadiusX="14" RadiusY="14" Center="14,14"/>
-                                        </Image.Clip>
-                                    </Image>
-                                </Grid>
-                            </Border>
+                                <Button x:Name="btnUserProfile" Content="Username" FontSize="14.5" FontWeight="Bold" Foreground="#E6F7FF" Cursor="Hand" ToolTip="Налаштування профілю" Click="BtnUserProfile_Click" FocusVisualStyle="{x:Null}">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <TextBlock x:Name="txt" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" Background="Transparent" VerticalAlignment="Center"/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="txt" Property="Foreground" Value="#00ADEF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </Border>
 
-                            <Button x:Name="btnUserProfile" Content="Username" FontSize="15" FontWeight="Bold" Foreground="#00ADEF" Cursor="Hand" ToolTip="Налаштування профілю" Click="BtnUserProfile_Click">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="Transparent"/>
-                                        <Setter Property="BorderThickness" Value="0"/>
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="Button">
-                                                    <TextBlock x:Name="txt" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" Background="Transparent" VerticalAlignment="Center"/>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="txt" Property="TextDecorations" Value="Underline"/>
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </StackPanel>
-
-                        <Button Content="—" Style="{StaticResource WindowButtonStyle}" Click="BtnMinimize_Click"/>
-                        <Button x:Name="btnMaximize" Content="☐" Style="{StaticResource WindowButtonStyle}" Click="BtnMaximize_Click"/>
-                        <Button Content="✕" Style="{StaticResource WindowButtonStyle}" Click="BtnClose_Click" Foreground="#FF5555"/>
+                        <Button Content="—" Style="{StaticResource WindowButtonStyle}" Click="BtnMinimize_Click" Margin="0,0,2,0"/>
+                        <Button x:Name="btnMaximize" Content="☐" Style="{StaticResource WindowButtonStyle}" Click="BtnMaximize_Click" Margin="0,0,2,0"/>
+                        <Button Content="✕" Style="{StaticResource CloseButtonStyle}" Click="BtnClose_Click"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="1" Background="#121212">
-                <ContentControl x:Name="MainContent" Margin="0"/>
+            <Grid Grid.Row="1" Background="#121212" ClipToBounds="True">
+                <ContentControl x:Name="MainContent" Margin="0">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform x:Name="MainContentTransform" Y="0"/>
+                    </ContentControl.RenderTransform>
+                </ContentControl>
             </Grid>
 
             <Grid x:Name="OverlayWallet" Visibility="Collapsed" Panel.ZIndex="999" Grid.Row="0" Grid.RowSpan="5" Grid.ColumnSpan="5">

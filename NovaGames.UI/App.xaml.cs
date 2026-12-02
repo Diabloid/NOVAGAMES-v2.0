@@ -116,6 +116,9 @@ namespace NovaGames.UI
         {
             base.OnStartup(e);
 
+            // Вмикаємо глобальний плавний інерційний скрол (VSync) для всіх ScrollViewer
+            NovaGames.UI.Helpers.SmoothScrollHelper.RegisterGlobally();
+
             // 1. Глобальний перехоплювач помилок
             this.DispatcherUnhandledException += App_DispatcherUnhandledException;
 

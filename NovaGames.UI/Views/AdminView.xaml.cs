@@ -82,26 +82,41 @@ namespace NovaGames.UI.Views
             UsersContainer.Visibility = Visibility.Collapsed;
             AuditLogsContainer.Visibility = Visibility.Collapsed;
 
+            UIElement? activePanel = null;
+
             if (rbTabGames.IsChecked == true)
             {
                 GamesContainer.Visibility = Visibility.Visible;
+                activePanel = GamesContainer;
                 _ = LoadCatalogAsync();
             }
             else if (rbTabRequests.IsChecked == true)
             {
                 RequestsContainer.Visibility = Visibility.Visible;
+                activePanel = RequestsContainer;
                 _ = LoadRequestsAsync();
             }
             else if (rbTabUsers.IsChecked == true)
             {
                 UsersContainer.Visibility = Visibility.Visible;
+                activePanel = UsersContainer;
                 listAdminUsers.ItemsSource = null;
                 _ = LoadUsersAsync();
             }
             else if (rbTabAuditLogs.IsChecked == true)
             {
                 AuditLogsContainer.Visibility = Visibility.Visible;
+                activePanel = AuditLogsContainer;
                 _ = LoadAuditLogsAsync();
+            }
+
+            if (activePanel != null && IsLoaded)
+            {
+                activePanel.BeginAnimation(OpacityProperty,
+                    new System.Windows.Media.Animation.DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(150))
+                    {
+                        EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+                    });
             }
         }
 
