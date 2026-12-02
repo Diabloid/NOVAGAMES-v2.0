@@ -90,9 +90,47 @@ namespace NovaGames.API.Data
 
             modelBuilder.Entity<Order>()
                 .Property(o => o.TotalAmount).HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<Order>()
+                .Property(o => o.PaymentMethod).HasMaxLength(32);
+            modelBuilder.Entity<Order>()
+                .HasMany(o => o.Items)
+                .WithOne(oi => oi.Order)
+                .HasForeignKey(oi => oi.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.ShippingDetail)
+                .WithOne(sd => sd.Order)
+                .HasForeignKey<ShippingDetail>(sd => sd.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<OrderItem>()
                 .Property(oi => oi.PriceAtPurchase).HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<OrderItem>()
+                .Property(oi => oi.ProductTitle).HasMaxLength(200);
+            modelBuilder.Entity<OrderItem>()
+                .Property(oi => oi.ProductType).HasMaxLength(32);
+
+            modelBuilder.Entity<ShippingDetail>(entity =>
+            {
+                entity.Property(sd => sd.Status).HasConversion<string>();
+                entity.Property(sd => sd.RecipientName).HasMaxLength(150);
+                entity.Property(sd => sd.RecipientPhone).HasMaxLength(40);
+                entity.Property(sd => sd.City).HasMaxLength(100);
+                entity.Property(sd => sd.PostOfficeAddress).HasMaxLength(250);
+                entity.Property(sd => sd.ZipCode).HasMaxLength(20);
+                entity.Property(sd => sd.TrackingNumber).HasMaxLength(64);
+            });
+
+            modelBuilder.Entity<User>()
+                .Property(u => u.RecipientName).HasMaxLength(150);
+            modelBuilder.Entity<User>()
+                .Property(u => u.DeliveryCity).HasMaxLength(100);
+            modelBuilder.Entity<User>()
+                .Property(u => u.DeliveryPostOffice).HasMaxLength(250);
+            modelBuilder.Entity<User>()
+                .Property(u => u.DeliveryZipCode).HasMaxLength(20);
+            modelBuilder.Entity<User>()
+                .Property(u => u.DeliveryPhone).HasMaxLength(40);
 
             modelBuilder.Entity<Review>()
                 .ToTable("Reviews", t => t.HasCheckConstraint("CK_Review_Rating", "Rating >= 1 AND Rating <= 5"));

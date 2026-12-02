@@ -1,4 +1,5 @@
 using NovaGames.Core.Entities;
+using NovaGames.UI.Models.DTOs;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -90,6 +91,20 @@ namespace NovaGames.UI.Services
         {
             var response = await _httpClient.PutAsJsonAsync($"users/{userId}/avatar-color", new { AvatarBorderColorHex = hexColor });
             response.EnsureSuccessStatusCode();
+        }
+
+        public async Task<bool> UpdateDeliveryInfoAsync(int userId, UpdateDeliveryProfileRequest request)
+        {
+            try
+            {
+                var response = await _httpClient.PutAsJsonAsync($"users/{userId}/delivery-info", request);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Помилка оновлення даних доставки: {ex.Message}");
+                return false;
+            }
         }
 
         public async Task<string> UploadAvatarFileAsync(int userId, string filePath)

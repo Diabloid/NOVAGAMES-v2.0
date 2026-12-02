@@ -135,6 +135,11 @@ namespace NovaGames.API.Migrations
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -167,10 +172,22 @@ namespace NovaGames.API.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ProductTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ProductType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
                 });
@@ -304,20 +321,56 @@ namespace NovaGames.API.Migrations
 
                     b.Property<string>("City")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
                     b.Property<string>("PostOfficeAddress")
                         .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<string>("RecipientName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("RecipientPhone")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime?>("ShippedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("TrackingNumber")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("ZipCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
 
                     b.ToTable("ShippingDetails");
                 });
@@ -344,6 +397,22 @@ namespace NovaGames.API.Migrations
                     b.Property<DateTime?>("BannedUntil")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("DeliveryCity")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("DeliveryPhone")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("DeliveryPostOffice")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<string>("DeliveryZipCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("Email")
                         .HasColumnType("varchar(255)");
 
@@ -366,6 +435,10 @@ namespace NovaGames.API.Migrations
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<string>("RecipientName")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
 
                     b.Property<string>("RefreshToken")
                         .HasColumnType("longtext");
@@ -493,6 +566,17 @@ namespace NovaGames.API.Migrations
                     b.HasDiscriminator().HasValue("Subscription");
                 });
 
+            modelBuilder.Entity("NovaGames.Core.Entities.OrderItem", b =>
+                {
+                    b.HasOne("NovaGames.Core.Entities.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("NovaGames.Core.Entities.Review", b =>
                 {
                     b.HasOne("NovaGames.Core.Entities.Game", "Game")
@@ -555,9 +639,27 @@ namespace NovaGames.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("NovaGames.Core.Entities.ShippingDetail", b =>
+                {
+                    b.HasOne("NovaGames.Core.Entities.Order", "Order")
+                        .WithOne("ShippingDetail")
+                        .HasForeignKey("NovaGames.Core.Entities.ShippingDetail", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("NovaGames.Core.Entities.Game", b =>
                 {
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("NovaGames.Core.Entities.Order", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("ShippingDetail");
                 });
 
             modelBuilder.Entity("NovaGames.Core.Entities.User", b =>

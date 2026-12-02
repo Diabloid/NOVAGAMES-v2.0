@@ -256,5 +256,40 @@ namespace NovaGames.API.Controllers
             await _context.SaveChangesAsync();
             return NoContent();
         }
+
+        // PUT: api/v1/users/5/delivery-info
+        // Збереження даних доставки за замовчуванням у профілі користувача
+        [HttpPut("{id}/delivery-info")]
+        public async Task<IActionResult> UpdateDeliveryInfo(int id, [FromBody] UpdateDeliveryProfileDto dto)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentUserId))
+                return Unauthorized();
+
+            if (currentUserId != id)
+                return StatusCode(StatusCodes.Status403Forbidden, new { Message = "Ви можете редагувати лише власні дані доставки." });
+
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound(new { Message = "Користувача не знайдено." });
+
+            user.RecipientName = string.IsNullOrWhiteSpace(dto.RecipientName) ? null : dto.RecipientName.Trim();
+            user.DeliveryCity = string.IsNullOrWhiteSpace(dto.DeliveryCity) ? null : dto.DeliveryCity.Trim();
+            user.DeliveryPostOffice = string.IsNullOrWhiteSpace(dto.DeliveryPostOffice) ? null : dto.DeliveryPostOffice.Trim();
+            user.DeliveryZipCode = string.IsNullOrWhiteSpace(dto.DeliveryZipCode) ? null : dto.DeliveryZipCode.Trim();
+            user.DeliveryPhone = string.IsNullOrWhiteSpace(dto.DeliveryPhone) ? null : dto.DeliveryPhone.Trim();
+
+            await _context.SaveChangesAsync();
+            await _auditLog.LogActionAsync(id, "DELIVERY_INFO_UPDATE",
+                $"Оновлено дані доставки профілю: {user.DeliveryCity ?? "—"}, {user.DeliveryPostOffice ?? "—"}.");
+
+            return Ok(new
+            {
+                Message = "Дані доставки збережено.",
+                user.RecipientName,
+                user.DeliveryCity,
+                user.DeliveryPostOffice,
+                user.DeliveryZipCode,
+                user.DeliveryPhone
+            });
+        }
     }
 }

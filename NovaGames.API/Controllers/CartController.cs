@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaGames.API.Data;
+using NovaGames.API.Helpers;
 using NovaGames.API.Services;
 using NovaGames.Core.Entities;
 using Stripe;
@@ -118,6 +119,18 @@ namespace NovaGames.API.Controllers
 
                 var productIds = cartItems.Select(c => c.ProductId).ToList();
                 var products = await _context.Products.Where(p => productIds.Contains(p.Id)).ToListAsync();
+
+                // Перевіряємо наявність на складі для фізичних товарів ДО списання коштів
+                var physicalProducts = products.OfType<PhysicalGame>().ToList();
+                foreach (var physical in physicalProducts)
+                {
+                    int requestedQty = cartItems.First(c => c.ProductId == physical.Id).Quantity;
+                    if (physical.StockQuantity.HasValue && physical.StockQuantity.Value < requestedQty)
+                    {
+                        return BadRequest($"Товар «{physical.Title}» відсутній у потрібній кількості на складі.");
+                    }
+                }
+
                 decimal totalAmount = products.Sum(p => p.FinalPrice);
 
                 // ==========================================
@@ -189,40 +202,106 @@ namespace NovaGames.API.Controllers
                     return BadRequest("Невідомий метод оплати.");
                 }
 
-                // Далі йде твій існуючий код створення замовлення...
+                // Створення запису замовлення
                 var order = new Order
                 {
                     UserId = userId,
                     TotalAmount = totalAmount,
-                    Status = paymentStatus, // Зберігаємо статус, як саме оплачено
+                    PaymentMethod = request.PaymentMethod,
+                    Status = paymentStatus,
                     OrderDate = DateTime.UtcNow
                 };
                 _context.Orders.Add(order);
                 await _context.SaveChangesAsync();
 
+                var ownedProductIds = await _context.UserLibraries
+                    .Where(ul => ul.UserId == userId)
+                    .Select(ul => ul.ProductId)
+                    .ToHashSetAsync();
+
                 var addedToLibraryIds = new List<int>();
+                bool hasPhysicalItems = false;
+
                 foreach (var item in cartItems)
                 {
                     var product = products.First(p => p.Id == item.ProductId);
+                    int qty = item.Quantity > 0 ? item.Quantity : 1;
+
                     _context.OrderItems.Add(new OrderItem
                     {
                         OrderId = order.Id,
                         ProductId = product.Id,
+                        ProductTitle = product.Title,
+                        ProductType = ShippingHelper.GetProductTypeLabel(product),
                         PriceAtPurchase = product.FinalPrice,
-                        Quantity = 1
+                        Quantity = qty
                     });
 
                     if (product is DigitalGame)
                     {
-                        _context.UserLibraries.Add(new UserLibrary
+                        if (!ownedProductIds.Contains(product.Id))
                         {
-                            UserId = userId,
-                            ProductId = product.Id,
-                            AcquiredAt = DateTime.UtcNow,
-                            Category = "Без категорії"
-                        });
-                        addedToLibraryIds.Add(product.Id);
+                            _context.UserLibraries.Add(new UserLibrary
+                            {
+                                UserId = userId,
+                                ProductId = product.Id,
+                                AcquiredAt = DateTime.UtcNow,
+                                Category = "Без категорії"
+                            });
+                            ownedProductIds.Add(product.Id);
+                            addedToLibraryIds.Add(product.Id);
+                        }
                     }
+                    else if (product is PhysicalGame physical)
+                    {
+                        hasPhysicalItems = true;
+                        if (physical.StockQuantity.HasValue)
+                        {
+                            physical.StockQuantity = Math.Max(0, physical.StockQuantity.Value - qty);
+                        }
+                    }
+                }
+
+                // Автоматичне створення логістичного запису для замовлень із фізичним мерчем
+                ShippingDetail? shippingDetail = null;
+                if (hasPhysicalItems)
+                {
+                    string recipientName = !string.IsNullOrWhiteSpace(request.RecipientName)
+                        ? request.RecipientName.Trim()
+                        : (!string.IsNullOrWhiteSpace(user.RecipientName) ? user.RecipientName : user.Username);
+
+                    string recipientPhone = !string.IsNullOrWhiteSpace(request.RecipientPhone)
+                        ? request.RecipientPhone.Trim()
+                        : (user.DeliveryPhone ?? string.Empty);
+
+                    string city = !string.IsNullOrWhiteSpace(request.City)
+                        ? request.City.Trim()
+                        : (user.DeliveryCity ?? string.Empty);
+
+                    string postOffice = !string.IsNullOrWhiteSpace(request.PostOfficeAddress)
+                        ? request.PostOfficeAddress.Trim()
+                        : (user.DeliveryPostOffice ?? string.Empty);
+
+                    string? zipCode = !string.IsNullOrWhiteSpace(request.ZipCode)
+                        ? request.ZipCode.Trim()
+                        : user.DeliveryZipCode;
+
+                    bool hasAddress = ShippingHelper.IsCompleteAddress(city, postOffice, recipientPhone);
+
+                    shippingDetail = new ShippingDetail
+                    {
+                        OrderId = order.Id,
+                        RecipientName = recipientName,
+                        RecipientPhone = recipientPhone,
+                        City = city,
+                        PostOfficeAddress = postOffice,
+                        ZipCode = zipCode,
+                        Status = hasAddress ? ShippingStatus.Processing : ShippingStatus.AwaitingAddress,
+                        TrackingNumber = hasAddress ? ShippingHelper.GenerateTrackingNumber(order.Id) : string.Empty,
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    _context.ShippingDetails.Add(shippingDetail);
                 }
 
                 _context.CartItems.RemoveRange(cartItems);
@@ -230,12 +309,16 @@ namespace NovaGames.API.Controllers
                 await transaction.CommitAsync();
 
                 await _auditLog.LogActionAsync(userId, "CHECKOUT_SUCCESS",
-                    $"Замовлення ID:{order.Id} сплачено через {request.PaymentMethod}. Додано ігор: {addedToLibraryIds.Count}");
+                    $"Замовлення ID:{order.Id} сплачено через {request.PaymentMethod}. Цифрових ігор: {addedToLibraryIds.Count}, фізичний мерч: {hasPhysicalItems}.");
 
                 return Ok(new
                 {
-                    NewBalance = user.WalletBalance, // Повернеться без змін, якщо платили карткою
-                    AddedToLibraryIds = addedToLibraryIds
+                    OrderId = order.Id,
+                    NewBalance = user.WalletBalance,
+                    AddedToLibraryIds = addedToLibraryIds,
+                    HasPhysicalItems = hasPhysicalItems,
+                    TrackingNumber = shippingDetail?.TrackingNumber,
+                    ShippingStatus = shippingDetail?.Status.ToString()
                 });
             }
             catch (Exception ex)

@@ -30,6 +30,20 @@ namespace NovaGames.Core.Entities
         public DateTime? MutedUntil { get; set; }
         public string? MuteReason { get; set; }
 
+        // Дані доставки за замовчуванням (для фізичного мерчу)
+        public string? RecipientName { get; set; }
+        public string? DeliveryCity { get; set; }
+        public string? DeliveryPostOffice { get; set; }
+        public string? DeliveryZipCode { get; set; }
+        public string? DeliveryPhone { get; set; }
+
+        public bool HasCompleteDeliveryDetails()
+        {
+            return !string.IsNullOrWhiteSpace(DeliveryCity)
+                && !string.IsNullOrWhiteSpace(DeliveryPostOffice)
+                && !string.IsNullOrWhiteSpace(DeliveryPhone);
+        }
+
         [NotMapped]
         [JsonIgnore]
         public bool IsCurrentlyBanned => IsBanActive();
