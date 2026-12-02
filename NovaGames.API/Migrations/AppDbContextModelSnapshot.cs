@@ -375,6 +375,21 @@ namespace NovaGames.API.Migrations
                     b.ToTable("ShippingDetails");
                 });
 
+            modelBuilder.Entity("NovaGames.Core.Entities.SubscriptionCatalogGame", b =>
+                {
+                    b.Property<int>("SubscriptionProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IncludedGameId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SubscriptionProductId", "IncludedGameId");
+
+                    b.HasIndex("IncludedGameId");
+
+                    b.ToTable("SubscriptionCatalogGames");
+                });
+
             modelBuilder.Entity("NovaGames.Core.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -476,6 +491,9 @@ namespace NovaGames.API.Migrations
                     b.Property<DateTime>("AcquiredAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<bool>("AcquiredViaSubscription")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -485,6 +503,9 @@ namespace NovaGames.API.Migrations
 
                     b.Property<long>("PlaytimeSeconds")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("SourceSubscriptionId")
+                        .HasColumnType("int");
 
                     b.HasKey("UserId", "ProductId");
 
@@ -502,11 +523,24 @@ namespace NovaGames.API.Migrations
                     b.Property<bool>("AutoRenew")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime(6)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("LastPaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
@@ -559,6 +593,9 @@ namespace NovaGames.API.Migrations
 
                     b.Property<int>("DurationMonths")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IncludesAllDigitalGames")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<bool>("IsAutoRenew")
                         .HasColumnType("tinyint(1)");
@@ -650,6 +687,25 @@ namespace NovaGames.API.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("NovaGames.Core.Entities.SubscriptionCatalogGame", b =>
+                {
+                    b.HasOne("NovaGames.Core.Entities.Game", "IncludedGame")
+                        .WithMany()
+                        .HasForeignKey("IncludedGameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NovaGames.Core.Entities.SubscriptionGame", "SubscriptionProduct")
+                        .WithMany("CatalogGames")
+                        .HasForeignKey("SubscriptionProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("IncludedGame");
+
+                    b.Navigation("SubscriptionProduct");
+                });
+
             modelBuilder.Entity("NovaGames.Core.Entities.Game", b =>
                 {
                     b.Navigation("Reviews");
@@ -665,6 +721,11 @@ namespace NovaGames.API.Migrations
             modelBuilder.Entity("NovaGames.Core.Entities.User", b =>
                 {
                     b.Navigation("SavedCards");
+                });
+
+            modelBuilder.Entity("NovaGames.Core.Entities.SubscriptionGame", b =>
+                {
+                    b.Navigation("CatalogGames");
                 });
 #pragma warning restore 612, 618
         }

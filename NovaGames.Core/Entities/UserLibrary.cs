@@ -10,5 +10,9 @@ namespace NovaGames.Core.Entities
         public string Category { get; set; } = "Без категорії";
         public DateTime? LastPlayedAt { get; set; }
         public long PlaytimeSeconds { get; set; } = 0;
+
+        // Позначка, чи гра отримана за підпискою (false = куплена назавжди)
+        public bool AcquiredViaSubscription { get; set; } = false;
+        public int? SourceSubscriptionId { get; set; }
     }
 }

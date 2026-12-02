@@ -74,6 +74,11 @@ namespace NovaGames.Testing
                 client.BaseAddress = new Uri(GetApiBase(sp));
             }).AddHttpMessageHandler<AuthHeaderHandler>();
 
+            services.AddHttpClient<SubscriptionApiService>((sp, client) =>
+            {
+                client.BaseAddress = new Uri(GetApiBase(sp));
+            }).AddHttpMessageHandler<AuthHeaderHandler>();
+
             // ViewModels
             services.AddTransient<MainWindowViewModel>();
             services.AddTransient<StoreViewModel>();
@@ -100,6 +105,7 @@ namespace NovaGames.Testing
         [InlineData(typeof(CartApiService))]
         [InlineData(typeof(ModerationApiService))]
         [InlineData(typeof(OrderApiService))]
+        [InlineData(typeof(SubscriptionApiService))]
         public void Service_CanBeResolved_FromDI(Type serviceType)
         {
             var service = _serviceProvider.GetRequiredService(serviceType);

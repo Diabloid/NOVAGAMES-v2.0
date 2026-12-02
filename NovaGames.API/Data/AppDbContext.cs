@@ -18,6 +18,7 @@ namespace NovaGames.API.Data
         public DbSet<ShippingDetail> ShippingDetails { get; set; }
         public DbSet<UserLibrary> UserLibraries { get; set; }
         public DbSet<UserSubscription> UserSubscriptions { get; set; }
+        public DbSet<SubscriptionCatalogGame> SubscriptionCatalogGames { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<SavedCard> SavedCards { get; set; }
         public DbSet<Review> Reviews { get; set; }
@@ -165,6 +166,28 @@ namespace NovaGames.API.Data
                       .WithMany()
                       .HasForeignKey(rr => rr.ResolvedByUserId)
                       .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // 5. Налаштування таблиць Підписок
+            modelBuilder.Entity<SubscriptionCatalogGame>(entity =>
+            {
+                entity.HasKey(sc => new { sc.SubscriptionProductId, sc.IncludedGameId });
+
+                entity.HasOne(sc => sc.SubscriptionProduct)
+                      .WithMany(s => s.CatalogGames)
+                      .HasForeignKey(sc => sc.SubscriptionProductId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(sc => sc.IncludedGame)
+                      .WithMany()
+                      .HasForeignKey(sc => sc.IncludedGameId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<UserSubscription>(entity =>
+            {
+                entity.Property(us => us.PaymentMethod).HasMaxLength(32);
+                entity.Property(us => us.LastPaymentStatus).HasMaxLength(120);
             });
         }
     }

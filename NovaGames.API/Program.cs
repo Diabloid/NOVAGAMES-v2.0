@@ -17,6 +17,8 @@ builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+builder.Services.AddHostedService<SubscriptionBackgroundService>();
 builder.Services.AddSingleton<NovaGames.Core.Interfaces.ILogger, JsonLogger>();
 
 builder.Services.AddSwaggerGen(c =>

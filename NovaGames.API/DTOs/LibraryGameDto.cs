@@ -16,5 +16,7 @@
         public string HeroImageUrl { get; set; } = string.Empty;
         public List<string> ScreenshotPaths { get; set; } = new List<string>();
         public long PlaytimeSeconds { get; set; } = 0;
+        public bool IsFromSubscription { get; set; } = false;
+        public bool IsSubscriptionLocked { get; set; } = false;
     }
 }

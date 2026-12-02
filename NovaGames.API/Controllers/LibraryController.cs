@@ -17,11 +17,13 @@ namespace NovaGames.API.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IAuditLogService _auditLog;
+        private readonly ISubscriptionService _subscriptionService;
 
-        public LibraryController(AppDbContext context, IAuditLogService auditLog)
+        public LibraryController(AppDbContext context, IAuditLogService auditLog, ISubscriptionService subscriptionService)
         {
             _context = context;
             _auditLog = auditLog;
+            _subscriptionService = subscriptionService;
         }
 
         [HttpGet("my-games")]
@@ -46,6 +48,9 @@ namespace NovaGames.API.Controllers
 
             // Базова URL сервера для WPF (динамічно визначається з поточного запиту)
             string baseUrl = $"{Request.Scheme}://{Request.Host}";
+
+            // Перевіряємо, які ігри покриті активними підписками користувача
+            var activeCoveredGameIds = await _subscriptionService.GetActiveCoveredGameIdsAsync(userId);
 
             // 3. Компонуємо результат
             var result = new List<LibraryGameDto>();
@@ -83,6 +88,8 @@ namespace NovaGames.API.Controllers
                         }
                     }
 
+                    bool isLocked = item.AcquiredViaSubscription && !activeCoveredGameIds.Contains(game.Id);
+
                     result.Add(new LibraryGameDto
                     {
                         Id = game.Id,
@@ -91,11 +98,13 @@ namespace NovaGames.API.Controllers
                         IsInstalled = false,
                         AverageRating = game.AverageRating,
                         TotalReviews = game.TotalReviews,
-                        DownloadUrl = downloadUrl,
+                        DownloadUrl = isLocked ? string.Empty : downloadUrl,
                         AcquiredAt = item.AcquiredAt,
                         LastPlayedAt = item.LastPlayedAt,
                         SizeGB = gameSize,
                         PlaytimeSeconds = item.PlaytimeSeconds,
+                        IsFromSubscription = item.AcquiredViaSubscription,
+                        IsSubscriptionLocked = isLocked,
 
                         // Віддаємо WPF вже готові посилання
                         IconUrl = fullIconUrl,

@@ -18,12 +18,18 @@ namespace NovaGames.API.Controllers
         private readonly AppDbContext _context;
         private readonly IAuditLogService _auditLog;
         private readonly IConfiguration _config;
+        private readonly ISubscriptionService _subscriptionService;
 
-        public CartController(AppDbContext context, IAuditLogService auditLog, IConfiguration config)
+        public CartController(
+            AppDbContext context,
+            IAuditLogService auditLog,
+            IConfiguration config,
+            ISubscriptionService subscriptionService)
         {
             _context = context;
             _auditLog = auditLog;
             _config = config;
+            _subscriptionService = subscriptionService;
         }
 
         // Отримуємо всі ID ігор у кошику поточного юзера
@@ -214,13 +220,14 @@ namespace NovaGames.API.Controllers
                 _context.Orders.Add(order);
                 await _context.SaveChangesAsync();
 
-                var ownedProductIds = await _context.UserLibraries
+                var existingLibraryByProductId = await _context.UserLibraries
                     .Where(ul => ul.UserId == userId)
-                    .Select(ul => ul.ProductId)
-                    .ToHashSetAsync();
+                    .ToDictionaryAsync(ul => ul.ProductId);
 
                 var addedToLibraryIds = new List<int>();
                 bool hasPhysicalItems = false;
+                bool hasSubscriptions = false;
+                var purchasedSubscriptions = new List<SubscriptionGame>();
 
                 foreach (var item in cartItems)
                 {
@@ -239,16 +246,26 @@ namespace NovaGames.API.Controllers
 
                     if (product is DigitalGame)
                     {
-                        if (!ownedProductIds.Contains(product.Id))
+                        if (!existingLibraryByProductId.TryGetValue(product.Id, out var existingEntry))
                         {
-                            _context.UserLibraries.Add(new UserLibrary
+                            var newEntry = new UserLibrary
                             {
                                 UserId = userId,
                                 ProductId = product.Id,
                                 AcquiredAt = DateTime.UtcNow,
-                                Category = "Без категорії"
-                            });
-                            ownedProductIds.Add(product.Id);
+                                Category = "Без категорії",
+                                AcquiredViaSubscription = false,
+                                SourceSubscriptionId = null
+                            };
+                            _context.UserLibraries.Add(newEntry);
+                            existingLibraryByProductId[product.Id] = newEntry;
+                            addedToLibraryIds.Add(product.Id);
+                        }
+                        else if (existingEntry.AcquiredViaSubscription)
+                        {
+                            // Користувач купив назавжди гру, у яку раніше грав за підпискою
+                            existingEntry.AcquiredViaSubscription = false;
+                            existingEntry.SourceSubscriptionId = null;
                             addedToLibraryIds.Add(product.Id);
                         }
                     }
@@ -259,6 +276,29 @@ namespace NovaGames.API.Controllers
                         {
                             physical.StockQuantity = Math.Max(0, physical.StockQuantity.Value - qty);
                         }
+                    }
+                    else if (product is SubscriptionGame subGame)
+                    {
+                        hasSubscriptions = true;
+                        purchasedSubscriptions.Add(subGame);
+                    }
+                }
+
+                // Зберігаємо цифрові покупки перед активацією підписок, щоб підписка бачила вже куплені назавжди ігри
+                await _context.SaveChangesAsync();
+
+                foreach (var subGame in purchasedSubscriptions)
+                {
+                    var (_, unlockedGameIds) = await _subscriptionService.ActivateOrExtendSubscriptionAsync(
+                        userId,
+                        subGame,
+                        request.PaymentMethod,
+                        paymentStatus);
+
+                    foreach (int unlockedId in unlockedGameIds)
+                    {
+                        if (!addedToLibraryIds.Contains(unlockedId))
+                            addedToLibraryIds.Add(unlockedId);
                     }
                 }
 
@@ -309,7 +349,7 @@ namespace NovaGames.API.Controllers
                 await transaction.CommitAsync();
 
                 await _auditLog.LogActionAsync(userId, "CHECKOUT_SUCCESS",
-                    $"Замовлення ID:{order.Id} сплачено через {request.PaymentMethod}. Цифрових ігор: {addedToLibraryIds.Count}, фізичний мерч: {hasPhysicalItems}.");
+                    $"Замовлення ID:{order.Id} сплачено через {request.PaymentMethod}. Додано ігор у бібліотеку: {addedToLibraryIds.Count}, мерч: {hasPhysicalItems}, підписки: {hasSubscriptions}.");
 
                 return Ok(new
                 {
@@ -317,6 +357,7 @@ namespace NovaGames.API.Controllers
                     NewBalance = user.WalletBalance,
                     AddedToLibraryIds = addedToLibraryIds,
                     HasPhysicalItems = hasPhysicalItems,
+                    HasSubscriptions = hasSubscriptions,
                     TrackingNumber = shippingDetail?.TrackingNumber,
                     ShippingStatus = shippingDetail?.Status.ToString()
                 });
