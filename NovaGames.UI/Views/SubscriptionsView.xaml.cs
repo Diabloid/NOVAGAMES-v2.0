@@ -255,7 +255,7 @@ namespace NovaGames.UI.Views
                 "",
                 false,
                 isSuccess ? "#00ADEF" : "#FFB900",
-                isSuccess ? "ModernButtonStyle" : "DangerButtonStyle")
+                isSuccess ? "ModernButtonStyle" : "DialogRedButtonStyle")
             { Owner = Window.GetWindow(this) };
             dialog.ShowDialog();
         }
